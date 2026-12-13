@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v275 — Extra pieces also on already-saved entries; each extra piece has "Same as above" / "Different info" modes with primary fields + "More details". Previous: v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -8481,7 +8481,7 @@ function openEdit(id){
   document.getElementById('moreToggle').textContent = '- Details chupayein';
   document.getElementById('extraBuyList').innerHTML = '';
   extraPieceCount = 0;
-  document.getElementById('addExtraBuyBtn').style.display = 'none';
+  document.getElementById('addExtraBuyBtn').style.display = (function(){var _e=inventory.find(function(x){return x.id===editingId;});return (_e&&!_e.sold)?'block':'none';})();
   prepareEntryLayoutDOM();
   renderAllChips();
   applyEntryLayoutToDOM(getEntryPlatform(formState.brand));
@@ -8668,6 +8668,76 @@ function saveEntry(){
   const wasPublishedBefore = editingId ? !!((inventory.find(function(x){return x.id===editingId;})||{}).marketplaceEnabled) : false;
   let candidate = inventory.slice();
 
+  const __extraIdsE=[];
+  function __parseExtraPieces(){
+    const extraBlocks = Array.from(document.querySelectorAll('#extraBuyList .extra-piece-block'));
+    const extras = [];
+    for(let i=0; i<extraBlocks.length; i++){
+      const block = extraBlocks[i];
+      const buyValRaw = block.querySelector('.extra-buy-input').value.trim();
+      if(buyValRaw !== '' && parsePrice(buyValRaw)===null){
+        alert('Piece #'+(i+2)+' ka buy price samajh nahi aaya. "40000" ya "40k" jese likhein, ya khali chhor dein.');
+        return null;
+      }
+      if(buyValRaw === ''){ alert('Piece #'+(i+2)+' ka buy price zaroori hai.'); return null; }
+      const epState = block._epState || {};
+      const rangeRaw = block.querySelector('.extra-range-input').value.trim();
+      const parsedExtraBuy = parsePrice(buyValRaw);
+      if(parsedExtraBuy===null || parsedExtraBuy<=0){ alert('Piece #'+(i+2)+' ka buy price sahi likhein.'); return null; }
+      const epBuy = parsedExtraBuy;
+      const epRangeMode = rangeRaw==='' ? 'auto' : 'manual';
+      extras.push({
+        buy: epBuy,
+        range: rangeRaw === '' ? (epBuy===null ? '' : autoSellRangeForBuy(epBuy)) : normalizeRange(rangeRaw),
+        rangeMode: epRangeMode,
+        imei: block.querySelector('.ep-imei').value.trim(),
+        status: normalizeStatusValue(epState.status || ''),
+        display: epState.display || '',
+        touch: epState.touch || '',
+        camera: epState.camera || '',
+        ram: epState.ram || '',
+        storage: epState.storage || '',
+        network: epState.network || '',
+        body: epState.body || '',
+        openrepair: epState.openrepair || '',
+        battery: epState.battery || '',
+        box: epState.box || '',
+        packing: epState.packing || '',
+        charger: epState.charger || '',
+        faceid: epState.faceid || '',
+        truetone: epState.truetone || '',
+        notes: block.querySelector('.ep-notes').value.trim()
+      });
+    }
+    return extras;
+  }
+  function __extraEntryFrom(ep, pool){
+      const extraData = Object.assign({}, data, {
+        quantity: 1,
+        buy: ep.buy,
+        range: ep.range !== '' ? ep.range : data.range,
+        rangeMode: ep.rangeMode || data.rangeMode,
+        imei: ep.imei || '',
+        status: normalizeStatusValue(ep.status || data.status),
+        display: ep.display !== '' ? ep.display : data.display,
+        touch: ep.touch !== '' ? ep.touch : data.touch,
+        camera: ep.camera !== '' ? ep.camera : data.camera,
+        ram: ep.ram !== '' ? ep.ram : data.ram,
+        storage: ep.storage !== '' ? ep.storage : data.storage,
+        network: ep.network !== '' ? ep.network : data.network,
+        body: ep.body || data.body,
+        openrepair: ep.openrepair || data.openrepair,
+        battery: ep.battery !== '' ? ep.battery : data.battery,
+        box: ep.box || data.box,
+        packing: ep.packing || data.packing,
+        charger: ep.charger || data.charger,
+        faceid: ep.faceid || data.faceid,
+        truetone: ep.truetone || data.truetone,
+        notes: ep.notes !== '' ? ep.notes : data.notes
+      });
+      return Object.assign({id:createUniqueRecordId('e',pool), sold:false, sell:null, customer:'', customerNumber:'', payment:'', purchaseAt:new Date().toISOString()}, extraData);
+  }
+
   if(editingId){
     const idx = candidate.findIndex(function(x){return x.id===editingId;});
     if(idx===-1){ alert('Ye entry ab nahi mili — shayad kahin aur se delete ho gayi.'); return; }
@@ -8704,46 +8774,18 @@ function saveEntry(){
       }
     }
     candidate[idx] = Object.assign({}, oldEntry, data);
-  } else {
-    const extraBlocks = Array.from(document.querySelectorAll('#extraBuyList .extra-piece-block'));
-    const extras = [];
-    for(let i=0; i<extraBlocks.length; i++){
-      const block = extraBlocks[i];
-      const buyValRaw = block.querySelector('.extra-buy-input').value.trim();
-      if(buyValRaw !== '' && parsePrice(buyValRaw)===null){
-        alert('Piece #'+(i+2)+' ka buy price samajh nahi aaya. "40000" ya "40k" jese likhein, ya khali chhor dein.');
-        return;
-      }
-      if(buyValRaw === ''){ alert('Piece #'+(i+2)+' ka buy price zaroori hai.'); return; }
-      const epState = block._epState || {};
-      const rangeRaw = block.querySelector('.extra-range-input').value.trim();
-      const parsedExtraBuy = parsePrice(buyValRaw);
-      if(parsedExtraBuy===null || parsedExtraBuy<=0){ alert('Piece #'+(i+2)+' ka buy price sahi likhein.'); return; }
-      const epBuy = parsedExtraBuy;
-      const epRangeMode = rangeRaw==='' ? 'auto' : 'manual';
-      extras.push({
-        buy: epBuy,
-        range: rangeRaw === '' ? (epBuy===null ? '' : autoSellRangeForBuy(epBuy)) : normalizeRange(rangeRaw),
-        rangeMode: epRangeMode,
-        imei: block.querySelector('.ep-imei').value.trim(),
-        status: normalizeStatusValue(epState.status || ''),
-        display: epState.display || '',
-        touch: epState.touch || '',
-        camera: epState.camera || '',
-        ram: epState.ram || '',
-        storage: epState.storage || '',
-        network: epState.network || '',
-        body: epState.body || '',
-        openrepair: epState.openrepair || '',
-        battery: epState.battery || '',
-        box: epState.box || '',
-        packing: epState.packing || '',
-        charger: epState.charger || '',
-        faceid: epState.faceid || '',
-        truetone: epState.truetone || '',
-        notes: block.querySelector('.ep-notes').value.trim()
+    if(!oldEntry.sold){
+      const extrasE = __parseExtraPieces();
+      if(extrasE===null) return;
+      extrasE.forEach(function(ep){
+        const ne = __extraEntryFrom(ep, candidate);
+        __extraIdsE.push(String(ne.id));
+        candidate = [ne].concat(candidate);
       });
     }
+  } else {
+    const extras = __parseExtraPieces();
+    if(extras===null) return;
 
     const mainEntry = Object.assign({id:createUniqueRecordId('e',inventory), sold:false, sell:null, customer:'', customerNumber:'', payment:'', purchaseAt:new Date().toISOString()}, data);
     candidate = [mainEntry].concat(candidate);
@@ -8789,7 +8831,7 @@ function saveEntry(){
   // not lost if Firestore is temporarily unavailable or a publish write fails.
   if(canPublishToMarketplace()){
     const publishIds=editingId
-      ? [String(editingId)]
+      ? [String(editingId)].concat(__extraIdsE)
       : candidate.slice(0,1+document.querySelectorAll('#extraBuyList .extra-piece-block').length).map(function(x){return String(x.id);});
     Promise.resolve().then(async function(){
       const rowsNow=publishIds.map(function(id){return inventory.find(function(x){return String(x.id)===id;});}).filter(Boolean);
@@ -16798,6 +16840,14 @@ document.addEventListener('click',function(ev){
 .extra-piece-block .mh-pc-sum{flex:1;min-width:0;font-size:12px;opacity:.75;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
 .extra-piece-block.mh-pc-changed .mh-pc-sum{opacity:1;color:#ed1c24;font-weight:700}
 .mh-pc-copy{border:1px solid var(--border,#e2e5eb);background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.mh-modebar{display:flex;gap:6px;margin:8px 0 10px}
+.mh-modebar button{flex:1;border:1px solid var(--border,#e2e5eb);background:#fff;color:inherit;border-radius:10px;padding:9px 6px;font:inherit;font-size:13px;font-weight:800}
+.mh-modebar button.on{background:#ed1c24;border-color:#ed1c24;color:#fff}
+.extra-piece-block .ep-chip-row,.extra-piece-block .mh-eplabel{display:none}
+.extra-piece-block.mh-diff .ep-chip-row.pri{display:flex}.extra-piece-block.mh-diff .mh-eplabel.pri{display:block}
+.extra-piece-block.mh-diff.mh-more .ep-chip-row{display:flex}.extra-piece-block.mh-diff.mh-more .mh-eplabel{display:block}
+.extra-piece-block:not(.mh-more) .mh-notes{display:none}
+.mh-more-btn{display:block;width:100%;margin-top:10px;border:0;background:transparent;color:#ed1c24;font:inherit;font-weight:800;padding:8px}
 </style>
 <style id="phase38-css">
 .mh-cs{flex:1 1 100%;width:100%;margin:2px 0}.mh-cs>b{display:block;font-size:12px;opacity:.65;margin:0 0 5px}
@@ -17416,33 +17466,45 @@ function blocks(){var l=list();return l?Array.prototype.slice.call(l.querySelect
 function mainBuy(){var e=$('f-buy');return e?e.value.trim():'';}
 function mainRange(){var e=$('f-range');return e?e.value.trim():'';}
 function setVal(inp,v){if(!inp)return;inp.value=v;if(typeof inp.oninput==='function')inp.oninput();}
+var PRI={status:1,ram:1,storage:1};
+function hasOverrides(block){var st=block._epState||{};return Object.keys(st).some(function(k){return !!st[k];});}
 function labelOf(block){
   var st=block._epState||{},parts=[],b=block.querySelector('.extra-buy-input').value.trim();
   if(b&&b!==mainBuy())parts.push(b);
   var r=block.querySelector('.extra-range-input').value.trim();if(r&&r!==mainRange())parts.push('range '+r);
   Object.keys(st).forEach(function(k){if(st[k])parts.push(st[k]);});
   var n=block.querySelector('.ep-notes');if(n&&n.value.trim())parts.push('note');
-  return parts.length?parts.join(' · '):'Main jaisa';
+  return parts.length?parts.join(' · '):'Same as above';
 }
 function renumber(){
   blocks().forEach(function(b,i){
     var head=b.querySelector('.extra-piece-head span');if(head)head.textContent='Piece #'+(i+2);
-    var sum=b.querySelector('.mh-pc-sum');if(sum)sum.textContent=labelOf(b);
-    b.classList.toggle('mh-pc-changed',labelOf(b)!=='Main jaisa');
+    var sum=b.querySelector('.mh-pc-sum'),t=labelOf(b);if(sum)sum.textContent=t;
+    b.classList.toggle('mh-pc-changed',t!=='Same as above');
   });
   var n=$('mhQtyN');if(n)n.textContent=1+blocks().length;
   var box=$('mhQty'),btn=$('addExtraBuyBtn');if(box&&btn)box.style.display=(btn.style.display==='none')?'none':'';
 }
+function resetOverrides(block){
+  var st=block._epState||{};Object.keys(st).forEach(function(k){st[k]='';});
+  block.querySelectorAll('.ep-chip-row').forEach(function(row){row.querySelectorAll('.chip-opt').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-val')==='');});});
+}
+function setMode(block,m){
+  block.classList.toggle('mh-diff',m==='diff');
+  block.querySelectorAll('.mh-modebar [data-m]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===m);});
+  if(m==='same')resetOverrides(block);
+  renumber();
+}
 function copyPrev(block){
   var all=blocks(),i=all.indexOf(block),src=i>0?all[i-1]:null;
-  if(!src){ // first extra piece: copy from the main values (nothing to override)
-    setVal(block.querySelector('.extra-buy-input'),mainBuy());return;}
+  if(!src){setVal(block.querySelector('.extra-buy-input'),mainBuy());block.dataset.auto='1';return;}
   setVal(block.querySelector('.extra-buy-input'),src.querySelector('.extra-buy-input').value);
   setVal(block.querySelector('.extra-range-input'),src.querySelector('.extra-range-input').value);
-  var st=src._epState||{};
+  var st=src._epState||{},has=hasOverrides(src);
+  setMode(block,has?'diff':'same');
   Object.keys(st).forEach(function(k){
     if(!st[k])return;var row=block.querySelector('.ep-chip-row[data-field="'+k+'"]');if(!row)return;
-    var chip=Array.prototype.slice.call(row.querySelectorAll('.chip-opt')).filter(function(c){return c.dataset.val===st[k];})[0];if(chip)chip.click();
+    var chip=Array.prototype.slice.call(row.querySelectorAll('.chip-opt')).filter(function(c){return c.getAttribute('data-val')===st[k];})[0];if(chip)chip.click();
   });
   block.dataset.auto='0';renumber();
 }
@@ -17450,13 +17512,25 @@ function decorate(block){
   if(block.dataset.mhPc)return;block.dataset.mhPc='1';
   var head=block.querySelector('.extra-piece-head');if(!head)return;
   block.classList.add('mh-pc-collapsed');
-  var sum=document.createElement('small');sum.className='mh-pc-sum';
-  head.insertBefore(sum,head.querySelector('.extra-buy-remove'));
-  var cp=document.createElement('button');cp.type='button';cp.className='mh-pc-copy';cp.textContent='⧉ Pichle jaisa';
-  head.insertBefore(cp,head.querySelector('.extra-buy-remove'));
+  var rm=head.querySelector('.extra-buy-remove');
+  var sum=document.createElement('small');sum.className='mh-pc-sum';head.insertBefore(sum,rm);
+  var cp=document.createElement('button');cp.type='button';cp.className='mh-pc-copy';cp.textContent='⧉ Pichle jaisa';head.insertBefore(cp,rm);
   cp.addEventListener('click',function(e){e.stopPropagation();copyPrev(block);});
   head.addEventListener('click',function(e){if(e.target.closest('.extra-buy-remove')||e.target.closest('.mh-pc-copy'))return;block.classList.toggle('mh-pc-collapsed');});
-  block.querySelector('.extra-buy-remove').addEventListener('click',function(){setTimeout(renumber,30);});
+  rm.addEventListener('click',function(){setTimeout(renumber,30);});
+  /* Mark which chip rows are "primary" (condition, RAM, storage) and which are "more details". */
+  block.querySelectorAll('.ep-chip-row').forEach(function(r){
+    var k=r.getAttribute('data-field');r.setAttribute('data-for',k);if(PRI[k])r.classList.add('pri');
+    var lb=r.previousElementSibling;if(lb&&lb.classList.contains('sec-label')){lb.classList.add('mh-eplabel');if(PRI[k])lb.classList.add('pri');}
+  });
+  var nf=block.querySelector('.ep-notes');if(nf&&nf.closest('.field'))nf.closest('.field').classList.add('mh-notes');
+  var bar=document.createElement('div');bar.className='mh-modebar';
+  bar.innerHTML='<button type="button" data-m="same" class="on">Same as above</button><button type="button" data-m="diff">Different info</button>';
+  head.parentNode.insertBefore(bar,head.nextSibling);
+  bar.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b)setMode(block,b.getAttribute('data-m'));});
+  var more=document.createElement('button');more.type='button';more.className='mh-more-btn';more.textContent='+ More details';
+  block.appendChild(more);
+  more.addEventListener('click',function(){block.classList.toggle('mh-more');more.textContent=block.classList.contains('mh-more')?'− Less details':'+ More details';});
   var buy=block.querySelector('.extra-buy-input'),rng=block.querySelector('.extra-range-input');
   block.dataset.auto='1';
   if(mainBuy())setVal(buy,mainBuy());
@@ -17469,7 +17543,7 @@ function decorate(block){
 function ensureStepper(){
   var l=list();if(!l||$('mhQty'))return;
   var box=document.createElement('div');box.id='mhQty';
-  box.innerHTML='<div class="mh-qrow"><b>Kitne piece?</b><div class="mh-qctl"><button type="button" id="mhQm">−</button><span id="mhQtyN">1</span><button type="button" id="mhQp">+</button></div></div><small>1 se zyada chunen to baaqi pieces "Main jaisa" bante hain. Jo piece alag ho (qeemat, RAM, storage, condition…) us ko kholein aur sirf wahi badlein.</small>';
+  box.innerHTML='<div class="mh-qrow"><b>Kitne piece?</b><div class="mh-qctl"><button type="button" id="mhQm">−</button><span id="mhQtyN">1</span><button type="button" id="mhQp">+</button></div></div><small>Naye pieces "Same as above" bante hain. Kisi piece ko kholein: <b>Same as above</b> mein sirf qeemat/IMEI, <b>Different info</b> mein condition, RAM, storage (aur "More details" mein baaqi sab) alag kar sakte hain.</small>';
   l.parentNode.insertBefore(box,l);
   function setN(n){
     n=Math.max(1,Math.min(30,n));
@@ -17480,7 +17554,6 @@ function ensureStepper(){
   $('mhQp').addEventListener('click',function(){setN(1+blocks().length+1);});
   $('mhQm').addEventListener('click',function(){setN(1+blocks().length-1);});
 }
-/* Keep un-edited pieces in sync with the main buy price / sell range as the owner types. */
 document.addEventListener('input',function(e){
   var t=e.target;if(!t||(t.id!=='f-buy'&&t.id!=='f-range'))return;
   blocks().forEach(function(b){if(b.dataset.auto!=='1')return;
@@ -17492,6 +17565,7 @@ if(l0)new MutationObserver(function(){blocks().forEach(decorate);renumber();}).o
 setInterval(function(){ensureStepper();renumber();},700);
 })();
 </script>
+
 </body>
 </html>
 
