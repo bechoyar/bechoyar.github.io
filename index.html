@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v280 — Pieces hide RAM for Apple; no dashboard flash at startup; app reopens on the last screen; unfinished entries are kept as a draft. Previous: v279 — Extra pieces show the real options with the main entry's choice pre-selected (follows the main entry until changed); bigger Piece heading. Previous: v278 — Extra pieces open by default; Buy price + Sell range + IMEI 1 + IMEI 2 sit in the primary section (before "Add more Details"); extra pieces no longer inherit IMEI 2. Previous: v277 — Extra pieces: hiding rules now beat the sheet CSS (More details really hides the rest), explicit "Buy price alag hai?" toggle per piece. Previous: v276 — Extra pieces: same field order as normal entry (Status, RAM, Storage, Condition, Box, Charger, Warranty, IMEI) + "Add more Details" for the rest; Condition and Company Warranty can now differ per piece. Previous: v275 — Extra pieces also on already-saved entries; each extra piece has "Same as above" / "Different info" modes with primary fields + "More details". Previous: v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v281 — App always opens from the start (last-screen restore removed); entry draft is restored automatically when a new entry is opened again after closing with ×/Cancel/Back. Previous: v280 — Pieces hide RAM for Apple; no dashboard flash at startup; app reopens on the last screen; unfinished entries are kept as a draft. Previous: v279 — Extra pieces show the real options with the main entry's choice pre-selected (follows the main entry until changed); bigger Piece heading. Previous: v278 — Extra pieces open by default; Buy price + Sell range + IMEI 1 + IMEI 2 sit in the primary section (before "Add more Details"); extra pieces no longer inherit IMEI 2. Previous: v277 — Extra pieces: hiding rules now beat the sheet CSS (More details really hides the rest), explicit "Buy price alag hai?" toggle per piece. Previous: v276 — Extra pieces: same field order as normal entry (Status, RAM, Storage, Condition, Box, Charger, Warranty, IMEI) + "Add more Details" for the rest; Condition and Company Warranty can now differ per piece. Previous: v275 — Extra pieces also on already-saved entries; each extra piece has "Same as above" / "Different info" modes with primary fields + "More details". Previous: v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -16841,6 +16841,10 @@ document.addEventListener('click',function(ev){
 },true);
 })();
 </script>
+<style id="phase40-css">
+#mhDraftBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid #f3d27a;border-radius:12px;background:#fff8e1;color:#6b4a00;font-size:13px;font-weight:700;line-height:1.35}
+#mhDraftBar button{flex:0 0 auto;border:1px solid #e2b93b;background:#fff;color:#6b4a00;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:800}
+</style>
 <style id="phase39-css">
 #mhQty{margin:12px 0;padding:12px;border:1px solid var(--border,#e2e5eb);border-radius:14px;background:var(--surface,#fff)}
 #mhQty .mh-qrow{display:flex;align-items:center;justify-content:space-between}#mhQty small{display:block;margin-top:6px;opacity:.7;line-height:1.45}
@@ -17642,34 +17646,28 @@ setInterval(function(){
 (function(){
 'use strict';
 function $(i){return document.getElementById(i);}
-var K_VIEW='mhLastView',K_DRAFT='mhEntryDraft',HOURS=3600000;
+var K_DRAFT='mhEntryDraft',HOURS=3600000;
 function jget(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function jdel(k){try{localStorage.removeItem(k);}catch(e){}}
 function U(){return (typeof fbUser!=='undefined'&&fbUser&&fbUser.uid)?fbUser:null;}
 function sheetOpen(){var o=$('overlay');return !!o&&!o.classList.contains('hidden');}
-function booting(){var sp=$('sessionSplash'),gate=$('accountOverlay');
-  return document.documentElement.classList.contains('mh-booting')||(sp&&sp.classList.contains('show'))||(gate&&!gate.classList.contains('hidden'));}
 function val(id){var e=$(id);return e?e.value:'';}
-function ago(t){var m=Math.round((Date.now()-t)/60000);return m<1?'abhi':m<60?m+' min pehle':Math.round(m/60)+' ghante pehle';}
+function toast(m){if(typeof showToast==='function')showToast(m);}
+jdel('mhLastView'); /* the app always opens from the start, like normal professional apps */
 
-/* ---- 0) no dashboard flash while the app is still deciding who is logged in ---- */
+/* ---- no dashboard flash while the login state is still being decided ---- */
 var sag=window.setAuthGateView;
 if(typeof sag==='function'){window.setAuthGateView=function(m){var r=sag.apply(this,arguments);if(m&&m!=='checking')document.documentElement.classList.remove('mh-booting');return r;};}
 
-/* ---- 1) remember the last screen ---- */
-function hubTab(){
-  var hub=$('personalAccountHome');if(!hub||hub.style.display==='none'||getComputedStyle(hub).display==='none')return '';
-  var t='';hub.querySelectorAll('[data-personal-screen]').forEach(function(el){if(el.style.display&&el.style.display!=='none')t=el.getAttribute('data-personal-screen');});
-  return t;
-}
-/* ---- 2) entry draft ---- */
+/* ---- entry draft: whatever was filled is kept when the sheet is closed with × / Cancel / Back ---- */
 var FS=['ram','storage','condition','network','display','touch','camera','body','openrepair','battery','box','packing','charger','faceid','truetone'];
-var wasOpenNew=false,invAtOpen=0,restoring=false;
+var tracking=false,invAtOpen=0,restoring=false,capTimer=null;
+function isNew(){return sheetOpen()&&typeof editingId!=='undefined'&&editingId===null;}
 function capture(){
-  var u=U();if(!u)return;
+  var u=U();if(!u||!tracking||restoring||!isNew())return;
   var fs=(typeof formState!=='undefined'&&formState)?formState:{};
-  var d={uid:u.uid,t:Date.now(),open:true,
+  var d={uid:u.uid,t:Date.now(),
     brand:fs.brand==='Other'?val('f-brand-other').trim():(fs.brand||''),model:val('f-model-other').trim(),
     quantity:val('f-qty'),buy:val('f-buy'),range:val('f-range'),companyWarranty:val('f-company-warranty'),
     buyDate:val('f-buydate'),buyTime:val('f-buytime'),imei:val('f-imei'),imei2:val('f-imei2'),
@@ -17685,6 +17683,27 @@ function capture(){
   var meaningful=d.brand||d.model||d.buy||d.imei||d.imei2||d.sellerName||d.notes||d.extras.length;
   if(meaningful)jset(K_DRAFT,d);else jdel(K_DRAFT);
 }
+function later(){clearTimeout(capTimer);capTimer=setTimeout(capture,250);}
+/* Snapshot BEFORE any tap is handled (so a × / Cancel tap never loses the latest values), and again right after typing/choosing. */
+document.addEventListener('click',function(){if(tracking&&isNew()){capture();later();}},true);
+document.addEventListener('input',function(){if(tracking&&isNew())later();},true);
+document.addEventListener('change',function(){if(tracking&&isNew())later();},true);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&tracking&&isNew())capture();});
+window.addEventListener('pagehide',function(){if(tracking&&isNew())capture();});
+
+function showBar(d){
+  var old=$('mhDraftBar');if(old)old.remove();
+  var title=$('sheetTitle');if(!title)return;
+  var bar=document.createElement('div');bar.id='mhDraftBar';
+  var mins=Math.max(1,Math.round((Date.now()-d.t)/60000));
+  bar.innerHTML='<span>📝 Pichli adhoori entry wapas aa gayi ('+(mins<60?mins+' min':Math.round(mins/60)+' ghante')+' pehle)</span><button type="button">🗑 Naya khali form</button>';
+  title.insertAdjacentElement('afterend',bar);
+  bar.querySelector('button').addEventListener('click',function(){
+    jdel(K_DRAFT);tracking=false;bar.remove();
+    if(typeof closeSheet==='function')closeSheet();
+    setTimeout(function(){if(typeof openAdd==='function')openAdd();},350);
+  });
+}
 function restoreDraft(d){
   if(!d||typeof openEdit!=='function'||typeof inventory==='undefined')return;
   restoring=true;
@@ -17695,8 +17714,9 @@ function restoreDraft(d){
   inventory.unshift(e);
   try{openEdit(e.id);}finally{var ix=inventory.indexOf(e);if(ix>-1)inventory.splice(ix,1);}
   editingId=null;try{delete formState.originalBuy;}catch(x){}
-  var t=$('sheetTitle');if(t)t.textContent='Nayi stock entry (draft wapas aaya)';
+  var t=$('sheetTitle');if(t)t.textContent='Nayi stock entry';
   var ql=$('qtyLabel');if(ql)ql.textContent='Quantity (kitne piece)';
+  showBar(d);
   setTimeout(function(){
     var mp=d.mp||{},set=function(id,v){var el=$(id);if(el)el.value=v||'';};
     var chk=$('entryMarketplacePublishCheck');if(chk)chk.checked=mp.on!==false;
@@ -17715,59 +17735,26 @@ function restoreDraft(d){
           var chip=Array.prototype.slice.call(row.querySelectorAll('.chip-opt')).filter(function(c){return c.getAttribute('data-val')===x.st[k];})[0];if(chip)chip.click();
         });
       });
-      restoring=false;
-    },200);
-  },200);
+      restoring=false;toast('Pichli adhoori entry wapas aa gayi.');
+    },220);
+  },220);
 }
-/* Opening "+" while a draft exists: offer to continue it. */
-var oa=window.openAdd;
-if(typeof oa==='function'){window.openAdd=function(){
-  var wasClosed=!sheetOpen(),r=oa.apply(this,arguments);
-  if(wasClosed&&!restoring&&sheetOpen()){
-    var d=jget(K_DRAFT),u=U();
-    if(d&&u&&d.uid===u.uid&&Date.now()-d.t<48*HOURS){
-      setTimeout(function(){
-        if(!sheetOpen()||restoring)return;
-        if(confirm('📝 Aap ki adhoori entry mili ('+ago(d.t)+'): '+([d.brand,d.model].filter(Boolean).join(' ')||'naya mobile')+'.\n\nWahi se jari rakhein?')){restoreDraft(d);}
-        else jdel(K_DRAFT);
-      },250);
-    }
-  }
-  return r;
-};}
-
-/* ---- tracker: last view + draft ---- */
-var restoredOnce=false,tries=0;
+/* Watch the entry sheet: when a NEW entry opens, bring back the saved draft; when it closes, keep or drop it. */
 setInterval(function(){
-  var u=U();if(!u||booting())return;
-  var open=sheetOpen(),isNew=open&&typeof editingId!=='undefined'&&editingId===null;
-  if(isNew&&!restoring){
-    if(!wasOpenNew){wasOpenNew=true;invAtOpen=(typeof inventory!=='undefined')?inventory.length:0;}
-    capture();
-  }else if(!open&&wasOpenNew){
-    wasOpenNew=false;
-    if(typeof inventory!=='undefined'&&inventory.length>invAtOpen)jdel(K_DRAFT);   // saved: draft no longer needed
-    else{var d=jget(K_DRAFT);if(d){d.open=false;jset(K_DRAFT,d);}}                 // closed without saving: keep draft
+  var u=U();if(!u)return;
+  var nw=isNew();
+  if(nw&&!tracking){
+    tracking=true;invAtOpen=(typeof inventory!=='undefined')?inventory.length:0;
+    var d=jget(K_DRAFT),blank=!val('f-buy')&&!val('f-model-other')&&!val('f-imei')&&!(typeof formState!=='undefined'&&formState&&formState.brand);
+    if(d&&d.uid===u.uid&&Date.now()-d.t<48*HOURS&&blank)restoreDraft(d);
+  }else if(!sheetOpen()&&tracking){
+    tracking=false;var bar=$('mhDraftBar');if(bar)bar.remove();
+    if(typeof inventory!=='undefined'&&inventory.length>invAtOpen)jdel(K_DRAFT);   /* saved -> draft not needed */
   }
-  if(restoredOnce){
-    jset(K_VIEW,{uid:u.uid,t:Date.now(),hub:open?'':hubTab()});
-  }
-},1000);
-/* ---- startup: go back to where the owner was ---- */
-var rt=setInterval(function(){
-  tries++;var u=U();
-  if(restoredOnce||tries>40){clearInterval(rt);restoredOnce=true;return;}
-  if(!u||booting()||typeof window.openMobileHisabPlatform!=='function')return;
-  restoredOnce=true;clearInterval(rt);
-  var v=jget(K_VIEW),d=jget(K_DRAFT);
-  if(d&&d.uid===u.uid&&d.open&&Date.now()-d.t<24*HOURS&&typeof openAdd==='function'){
-    restoring=true;try{oa&&oa.call(window);}catch(e){}
-    setTimeout(function(){restoring=false;restoreDraft(d);},300);return;
-  }
-  if(v&&v.uid===u.uid&&v.hub&&Date.now()-v.t<12*HOURS)window.openMobileHisabPlatform(v.hub);
-},700);
+},250);
 })();
 </script>
+
 </body>
 </html>
 
