@@ -6941,6 +6941,7 @@ function renderSoldCard(e){
     '<div class="card-actions">'+
       '<button data-edit="'+e.id+'">Edit</button>'+
       '<button class="share-btn" data-share="'+e.id+'">Share</button>'+
+      '<button class="bill-btn" data-bill="'+e.id+'">🧾 Bill</button>'+
       (returned?'':'<button class="return-btn" data-return="'+e.id+'">↩ Return</button>')+
       '<button class="del-btn" data-del="'+e.id+'">Delete</button>'+
     '</div>'+
@@ -7252,7 +7253,7 @@ function buildShareFieldValue(e,key){
   if(key==='faceid') return getEntryPlatform(e.brand)==='iphone' && e.faceid==='Yes' ? 'Face ID: Working' : '';
   if(key==='truetone') return getEntryPlatform(e.brand)==='iphone' && e.truetone==='Yes' ? 'True Tone: Working' : '';
   if(key==='notes') return e.notes ? 'Notes: '+e.notes : '';
-  if(key==='warranty') return '✅ 3 days check warranty';
+  if(key==='warranty') return (window.mhWarrantyShareLine?window.mhWarrantyShareLine():'✅ 3 days check warranty');
   if(String(key).indexOf('custom:')===0){
     const customKey=String(key).slice(7);
     const platform=getEntryPlatform(e.brand);
@@ -9042,6 +9043,8 @@ function confirmSell(){
     saleDateUnknown: document.getElementById('s-saledate-mode').value==='unknown',
     saleTimeUnknown: document.getElementById('s-saletime-mode').value==='unknown',
     saleAt: new Date().toISOString(),
+    warrantyValue: (function(){var el=document.getElementById('s-warranty-value');return el&&el.value!==''?Math.max(0,Math.floor(Number(el.value)||0)):undefined;})(),
+    warrantyUnit: (function(){var el=document.getElementById('s-warranty-unit');return el&&el.value==='month'?'month':'day';})(),
     lastUpdated: todayStr()
   });
   const updatedStockItem = Object.assign({}, e, {quantity: e.quantity - qty, lastUpdated: todayStr()});
@@ -9062,6 +9065,7 @@ function confirmSell(){
   logActivity('sell','Mobile sold: '+e.brand+' '+e.model,'Qty: '+qty+' · Rs '+fmt(price));
   showToast('✓ Sold — '+fmt(saleTotal)+' · Baqi Rs. '+fmt(Math.max(0,saleTotal-received)));
   renderCustomerBook();
+  try{ if(window.mhAfterSale) window.mhAfterSale(soldRecord.id); }catch(err){}
 }
 
 document.getElementById('fabAdd').onclick = openAdd;
@@ -9463,6 +9467,7 @@ function backupData(silent){
     expenses: expenses,
     manualDues: manualDues,
     manualDuePayments: manualDuePayments,
+    repairJobs: (window.mhRepairsForBackup?window.mhRepairsForBackup():[]),
     customModels: customModels,
     customOptionData: customOptionData,
     cardDisplaySettings: cardDisplaySettings,
@@ -9505,6 +9510,7 @@ async function shareBackupFile(){
     expenses: expenses,
     manualDues: manualDues,
     manualDuePayments: manualDuePayments,
+    repairJobs: (window.mhRepairsForBackup?window.mhRepairsForBackup():[]),
     customModels: customModels,
     customOptionData: customOptionData,
     cardDisplaySettings: cardDisplaySettings,
@@ -9589,6 +9595,7 @@ function restoreData(file){
           failedAt='pending payments';throw new Error('pending payments');
         }
       }
+      if(Array.isArray(parsed.repairJobs) && window.mhRepairsRestore){ window.mhRepairsRestore(parsed.repairJobs); }
       if(parsed.customModels && typeof parsed.customModels==='object' && !Array.isArray(parsed.customModels)){
         customModels=parsed.customModels;
         const v=JSON.stringify(customModels),k=shopStorageKey(LS_CUSTOM_MODELS_KEY);localStorage.setItem(k,v);
@@ -12481,6 +12488,7 @@ document.getElementById('btnClearData').onclick = function(){
   const ok = tryCommitInventory([]);
   if(!ok){ alert('Clear nahi ho saka — storage mein masla hua, dobara try karein.'); return; }
   tryCommitExpenses([]);
+  if(window.mhRepairsClear) window.mhRepairsClear();
   rateBook=[];
   try{localStorage.setItem(shopStorageKey(LS_RATE_BOOK_KEY),'[]');}catch(e){}
   schedulePush();
@@ -18066,6 +18074,1602 @@ function ensureMarketRow(){
     if(typeof window.startMarketplaceFeed==='function')window.startMarketplaceFeed(false);});
 }
 setInterval(ensureMarketRow,1200);
+})();
+
+</script>
+<style id="mh-bill-repair-css">
+/* Mobile Hisab — bills & repairing */
+.mhb-sheet,.mhr-sheet{max-height:92vh}
+.mhb-preview{background:#e5e7eb;border-radius:12px;padding:10px;margin-bottom:12px;overflow:auto;max-height:46vh}
+.mhb-empty{padding:20px;text-align:center;color:#6b7280}
+.mhb-paper{background:#fff;color:#111827;margin:0 auto;padding:16px 14px;font-family:system-ui,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:13px;line-height:1.4;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.mhb-a5{max-width:420px}.mhb-thermal{max-width:290px;font-size:12px}
+.mhb-head{text-align:center;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:8px}
+.mhb-shop{font-size:19px;font-weight:800}.mhb-sub{color:#4b5563;font-size:12px}
+.mhb-title{text-align:center;font-weight:800;letter-spacing:.5px;margin:4px 0}
+.mhb-banner{text-align:center;color:#dc2626;font-weight:800;border:2px solid #dc2626;border-radius:6px;margin:4px 0;padding:2px}
+.mhb-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#374151;font-size:12px;margin-bottom:4px}
+.mhb-cust{margin:2px 0}
+.mhb-items{width:100%;border-collapse:collapse;margin:8px 0;border-top:1px solid #d1d5db}
+.mhb-items th{font-size:11px;color:#6b7280;text-align:left;padding:4px 2px;border-bottom:1px solid #d1d5db}
+.mhb-items td{padding:5px 2px;vertical-align:top;border-bottom:1px dashed #e5e7eb}
+.mhb-items .r{text-align:right;white-space:nowrap}
+.mhb-it{font-weight:700}.mhb-itsub{font-size:11px;color:#6b7280}
+.mhb-tag{font-size:10px;color:#6b7280;font-style:normal;border:1px solid #d1d5db;border-radius:4px;padding:0 3px}
+.mhb-totals{margin-top:4px}
+.mhb-trow{display:flex;justify-content:space-between;padding:2px 0}
+.mhb-grand{font-size:16px;font-weight:800;border-top:2px solid #111827;padding-top:5px}
+.mhb-due{color:#dc2626;font-weight:800}
+.mhb-warranty{margin:10px 0;background:#ecfdf5;border:1.5px solid #10b981;border-radius:10px;padding:8px;text-align:center;color:#065f46}
+.mhb-wtitle{font-weight:800}.mhb-wsub{font-size:12px}
+.mhb-terms{font-size:11px;color:#6b7280;margin-top:6px}
+.mhb-foot{text-align:center;font-weight:700;color:#374151;margin-top:10px}
+.mhb-controls textarea,.mhr-sheet textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:9px 10px;color:var(--text);font-size:14px;font-family:inherit;box-sizing:border-box}
+.mhb-details{margin:4px 0 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.mhb-details summary{font-weight:700;cursor:pointer}
+.mhb-check{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.mhb-small{padding:9px 14px;border-radius:9px;margin-top:6px}
+.mhb-actions{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;background:var(--surface);padding-top:8px}
+.mhb-actions button{padding:13px;border-radius:10px;font-size:14.5px;font-weight:700;border:none}
+.mhb-wa{background:#25d366;color:#04361a}.mhb-wa-alt{background:#dcfce7;color:#14532d;border:1px solid #86efac!important}
+#mhBillPrintRoot{display:none}
+@media print{
+  body.mhb-printing>*:not(#mhBillPrintRoot){display:none!important}
+  body.mhb-printing #mhBillPrintRoot{display:block!important;position:static!important}
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  body.mhb-printing .mhb-paper{box-shadow:none;border-radius:0;max-width:none;width:100%}
+  body.mhb-printing .mhb-thermal{max-width:76mm}
+}
+/* repairing */
+.mhr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mhr-top h2{margin:0}.mhr-new{padding:9px 14px;border-radius:10px;border:none;font-weight:700}
+.mhr-cloud{font-size:12px;color:var(--text-dim);margin-bottom:6px}.mhr-cloud.warn{color:var(--danger)}.mhr-cloud:empty{display:none}
+.mhr-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.mhr-sum{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center}
+.mhr-sum span{display:block;font-size:11px;color:var(--text-dim)}.mhr-sum b{font-size:14px}
+.pos{color:var(--pta,#16a34a)}.neg{color:var(--danger,#dc2626)}
+.mhr-card{background:var(--surface-2);border:1px solid var(--border);border-left:4px solid #94a3b8;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.mhr-card.st-received{border-left-color:#f59e0b}.mhr-card.st-repairing{border-left-color:#3b82f6}.mhr-card.st-ready{border-left-color:#16a34a}.mhr-card.st-delivered{border-left-color:#64748b;opacity:.92}.mhr-card.st-cancelled{border-left-color:#dc2626;opacity:.7}
+.mhr-card-top{display:flex;justify-content:space-between;align-items:center}
+.mhr-badge{font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 9px;background:var(--surface);border:1px solid var(--border)}
+.mhr-who{font-weight:700;margin-top:4px}.mhr-dev{font-size:14px}.mhr-prob{font-size:13px;color:var(--text-dim)}
+.mhr-dates{font-size:11.5px;color:var(--text-dim);margin:3px 0}
+.mhr-money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.mhr-money span{display:block;font-size:10.5px;color:var(--text-dim)}.mhr-money b{font-size:13px}
+.mhr-due{margin-top:6px;font-weight:700;color:var(--danger)}
+.mhr-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mhr-actions button{flex:1 1 auto;padding:9px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:600}
+.mhr-actions .mhr-primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.mhr-req{color:var(--danger)}
+.mhr-block{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;margin:12px 0}
+.mhr-row{display:grid;grid-template-columns:1fr 1fr 34px;gap:6px;margin-bottom:8px;align-items:center}
+.mhr-row input,.mhr-row select{width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 8px;color:var(--text);font-size:14px}
+.mhr-charge .mhr-desc{grid-column:1 / 3}.mhr-charge .mhr-type{grid-column:3 / 4;grid-row:1;width:auto;min-width:0}
+.mhr-charge{grid-template-columns:1fr 1fr 78px}
+.mhr-charge .mhr-amt{grid-column:1}.mhr-charge .mhr-cost{grid-column:2}.mhr-charge .mhr-x{grid-column:3}
+.mhr-expense{grid-template-columns:1fr 100px 34px}
+.mhr-payment{grid-template-columns:1fr 1fr 34px}.mhr-payment .mhr-desc{grid-column:1 / 3}
+.mhr-x{border:none;background:var(--surface);color:var(--danger);font-size:20px;border-radius:8px;height:36px}
+.mhr-addrow{display:flex;gap:8px}.mhr-addrow button{flex:1}
+.mhr-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;margin:10px 0}
+.mhr-totals span{display:block;font-size:11px;color:var(--text-dim)}.mhr-totals b{font-size:14px}
+.mhr-delete{width:100%;margin-top:10px;padding:11px;border-radius:10px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-weight:700}
+</style>
+<script id="mh-bill-repair-v1">
+/* ==========================================================================
+ * Mobile Hisab — Bills, Warranty & Repairing module (v1)
+ * Self-contained add-on. It only touches the main app through a few small,
+ * guarded hooks (sold card "Bill" button, sale sheet warranty field, backup).
+ * Every entry point is wrapped so a failure here can never break the app.
+ * ========================================================================== */
+(function(){
+'use strict';
+if(window.__mhBillRepairLoaded) return;
+window.__mhBillRepairLoaded = true;
+
+/* ---------- tiny utilities ---------- */
+var $ = function(id){ return document.getElementById(id); };
+function esc(v){
+  var s = String(v==null ? '' : v);
+  return s.replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+}
+function num(v){
+  var n = Number(String(v==null ? '' : v).replace(/,/g,'').trim());
+  return isFinite(n) ? n : 0;
+}
+function money(n){
+  n = Math.round(num(n));
+  var neg = n < 0;
+  return (neg ? '-' : '') + 'Rs. ' + Math.abs(n).toLocaleString('en-US');
+}
+function toast(msg){ try{ showToast(msg); }catch(e){ try{ alert(msg); }catch(_e){} } }
+function storageKey(k){ try{ return shopStorageKey(k); }catch(e){ return k; } }
+function isReadOnlyView(){ try{ return !!isAdminShopView(); }catch(e){ return false; } }
+function isDemo(){ return !!window.__MH_DEMO_MODE; }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function isoOf(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function parseISO(s){
+  var m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? new Date(Number(m[1]), Number(m[2])-1, Number(m[3])) : null;
+}
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(d){
+  if(typeof d === 'string') d = parseISO(d);
+  if(!d) return '';
+  return pad2(d.getDate())+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+}
+function todayISOSafe(){ return isoOf(new Date()); }
+function nowTimeHM(){ var d = new Date(); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function fmtTime12(hm){
+  var m = String(hm||'').match(/^(\d{1,2}):(\d{2})/);
+  if(!m) return '';
+  var h = Number(m[1]), ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12; if(h === 0) h = 12;
+  return h+':'+m[2]+' '+ap;
+}
+function newId(prefix){
+  var r = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') :
+          (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));
+  return prefix+'_'+r;
+}
+function deviceId(){
+  try{ if(typeof syncDeviceId === 'string' && syncDeviceId) return syncDeviceId; }catch(e){}
+  var k = 'mh_repair_device_id', v = '';
+  try{ v = localStorage.getItem(k) || ''; if(!v){ v = newId('dev'); localStorage.setItem(k, v); } }catch(e){ v = 'dev_local'; }
+  return v;
+}
+
+/* ---------- warranty maths ---------- */
+function addWarranty(startISO, value, unit){
+  var d = parseISO(startISO) || new Date();
+  value = Math.max(0, Math.floor(num(value)));
+  if(!value) return null;
+  var r = new Date(d.getTime());
+  if(unit === 'month'){
+    var day = r.getDate();
+    r.setDate(1);
+    r.setMonth(r.getMonth() + value);
+    var last = new Date(r.getFullYear(), r.getMonth()+1, 0).getDate();
+    r.setDate(Math.min(day, last));
+  } else {
+    r.setDate(r.getDate() + value);
+  }
+  return r;
+}
+function warrantyLabel(value, unit){
+  value = Math.max(0, Math.floor(num(value)));
+  if(!value) return 'No warranty';
+  if(unit === 'month') return value + (value > 1 ? ' Months' : ' Month');
+  return value + (value > 1 ? ' Days' : ' Day');
+}
+
+/* ---------- bill preferences (per shop, stored on this device) ---------- */
+var PREF_KEY = 'mobileLedger_billPrefs_v1';
+var DEFAULT_TERMS = 'Check warranty sirf software/hardware fault par hai. Pani lagne, jalne, tootne, phone khulne ya kisi aur jagah se repair hone par warranty khatam. Bill saath laana zaroori hai.';
+function getPrefs(){
+  var p = {};
+  try{ p = JSON.parse(localStorage.getItem(storageKey(PREF_KEY)) || '{}') || {}; }catch(e){ p = {}; }
+  return Object.assign({
+    warrantyValue: 3, warrantyUnit: 'day',
+    repairWarrantyValue: 7, repairWarrantyUnit: 'day',
+    terms: DEFAULT_TERMS, repairTerms: DEFAULT_REPAIR_TERMS, showImei: true, paper: 'a5'
+  }, p);
+}
+function setPrefs(patch){
+  var p = Object.assign(getPrefs(), patch || {});
+  try{ localStorage.setItem(storageKey(PREF_KEY), JSON.stringify(p)); }catch(e){}
+  return p;
+}
+/* Keeps the existing "[Warranty]" token of the stock-share message in sync with the default. */
+window.mhWarrantyShareLine = function(){
+  var p = getPrefs(), v = Math.floor(num(p.warrantyValue));
+  if(!v) return '';
+  var unit = p.warrantyUnit === 'month' ? (v > 1 ? 'months' : 'month') : (v > 1 ? 'days' : 'day');
+  return '\u2705 ' + v + ' ' + unit + ' check warranty';
+};
+
+/* ---------- shop + phone helpers ---------- */
+function shopInfo(){
+  var s = {};
+  try{ s = (typeof shopProfile !== 'undefined' && shopProfile) || {}; }catch(e){ s = {}; }
+  return {
+    name: s.shopName || 'My Mobile Shop',
+    owner: s.ownerName || '',
+    phone: s.shopPhone || '',
+    address: [s.shopAddress, s.shopCity].filter(Boolean).join(', ')
+  };
+}
+/* Pakistani numbers: 0300-1234567 -> 923001234567 */
+function waNumber(raw){
+  var d = String(raw || '').replace(/[^\d]/g, '');
+  if(!d) return '';
+  if(d.indexOf('0092') === 0) d = d.slice(2);
+  if(d.indexOf('92') === 0 && d.length >= 12) return d;
+  if(d.charAt(0) === '0') return '92' + d.slice(1);
+  if(d.length === 10 && d.charAt(0) === '3') return '92' + d;
+  return d;
+}
+
+/* ---------- bill models ---------- */
+function dateFromRecord(e){
+  var d = String(e.saleDate || '').match(/^\d{4}-\d{2}-\d{2}/);
+  if(d) return d[0];
+  if(e.saleAt){ var t = new Date(e.saleAt); if(!isNaN(t)) return isoOf(t); }
+  return todayISOSafe();
+}
+function timeFromRecord(e){
+  if(e.saleTime && /^\d{1,2}:\d{2}/.test(e.saleTime)) return e.saleTime;
+  if(e.saleAt){ var t = new Date(e.saleAt); if(!isNaN(t)) return pad2(t.getHours())+':'+pad2(t.getMinutes()); }
+  return '';
+}
+function specLine(e){
+  var parts = [];
+  if(e.ram) parts.push(e.ram);
+  if(e.storage) parts.push(e.storage);
+  var st = '';
+  try{ st = formatEntryStatus(e); }catch(err){ st = e.status || ''; }
+  if(st && st !== 'Other' && st !== 'Accessory') parts.push(st);
+  if(e.condition && e.condition !== 'New' && e.itemType !== 'accessory' && e.itemType !== 'other') parts.push(e.condition);
+  return parts.filter(Boolean).join(' \u00b7 ');
+}
+function imeiList(e){
+  var a = [];
+  var i1 = e.imei || e.imei1, i2 = e.imei2;
+  if(i1) a.push(String(i1));
+  if(i2) a.push(String(i2));
+  return a;
+}
+function saleBillNo(e, dateStr){
+  var digits = String(e.id || '').replace(/\D/g, '');
+  var tail = (digits.slice(-4) || '0000').padStart(4, '0');
+  return 'B-' + String(dateStr || '').replace(/-/g, '').slice(2) + '-' + tail;
+}
+function saleWarrantyOf(e){
+  var p = getPrefs();
+  var has = e.warrantyValue !== undefined && e.warrantyValue !== null && e.warrantyValue !== '';
+  return {
+    value: has ? Math.max(0, Math.floor(num(e.warrantyValue))) : Math.max(0, Math.floor(num(p.warrantyValue))),
+    unit: has ? (e.warrantyUnit === 'month' ? 'month' : 'day') : (p.warrantyUnit === 'month' ? 'month' : 'day'),
+    saved: has
+  };
+}
+function buildSaleModel(e, overrides){
+  overrides = overrides || {};
+  var p = getPrefs();
+  var qty = Math.max(1, num(e.quantity) || 1);
+  var rate = num(e.sell);
+  var total = e.saleTotal != null ? num(e.saleTotal) : rate * qty;
+  var balance = Math.min(total, Math.max(0, num(e.balanceDue)));
+  var received = Math.max(0, total - balance);
+  var dateStr = dateFromRecord(e);
+  var w = saleWarrantyOf(e);
+  if(overrides.warrantyValue !== undefined) w.value = Math.max(0, Math.floor(num(overrides.warrantyValue)));
+  if(overrides.warrantyUnit) w.unit = overrides.warrantyUnit === 'month' ? 'month' : 'day';
+  var until = addWarranty(dateStr, w.value, w.unit);
+  var imeis = (p.showImei !== false && overrides.showImei !== false) ? imeiList(e) : [];
+  var returned = false;
+  try{ returned = !!isReturnedSale(e); }catch(err){}
+  return {
+    kind: 'sale',
+    id: String(e.id),
+    title: 'SALE BILL',
+    billNo: saleBillNo(e, dateStr),
+    date: dateStr,
+    time: timeFromRecord(e),
+    shop: shopInfo(),
+    customer: { name: e.customer || '', phone: e.customerNumber || '' },
+    items: [{
+      desc: ((e.brand || '') + ' ' + (e.model || '')).trim() || 'Item',
+      sub: specLine(e),
+      imei: imeis,
+      qty: qty, rate: rate, amount: total
+    }],
+    total: total, received: received, balance: balance,
+    extra: [],
+    warranty: w.value ? { label: warrantyLabel(w.value, w.unit) + ' Check Warranty', until: until ? fmtDate(until) : '', value: w.value, unit: w.unit } : null,
+    warrantyValue: w.value, warrantyUnit: w.unit,
+    terms: String(p.terms || '').trim(),
+    banner: returned ? 'RETURNED' : '',
+    paper: overrides.paper || p.paper
+  };
+}
+
+/* ---------- HTML bill (preview + print) ---------- */
+function billHtml(m){
+  var h = '';
+  h += '<div class="mhb-paper mhb-' + esc(m.paper === 'thermal' ? 'thermal' : 'a5') + '">';
+  h += '<div class="mhb-head"><div class="mhb-shop" dir="auto">' + esc(m.shop.name) + '</div>';
+  if(m.shop.address) h += '<div class="mhb-sub" dir="auto">' + esc(m.shop.address) + '</div>';
+  if(m.shop.phone) h += '<div class="mhb-sub">Ph: ' + esc(m.shop.phone) + '</div>';
+  h += '</div>';
+  h += '<div class="mhb-title">' + esc(m.title) + '</div>';
+  if(m.banner) h += '<div class="mhb-banner">' + esc(m.banner) + '</div>';
+  h += '<div class="mhb-meta"><span><b>No:</b> ' + esc(m.billNo) + '</span><span><b>Date:</b> ' + esc(fmtDate(m.date)) + (m.time ? ' ' + esc(fmtTime12(m.time)) : '') + '</span></div>';
+  if(m.customer.name || m.customer.phone){
+    h += '<div class="mhb-cust"><b>Customer:</b> <span dir="auto">' + esc(m.customer.name || '-') + '</span>' + (m.customer.phone ? ' \u00b7 ' + esc(m.customer.phone) : '') + '</div>';
+  }
+  (m.extra || []).forEach(function(x){
+    if(x && x.value) h += '<div class="mhb-cust"><b>' + esc(x.label) + ':</b> <span dir="auto">' + esc(x.value) + '</span></div>';
+  });
+  h += '<table class="mhb-items"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>';
+  m.items.forEach(function(it){
+    h += '<tr><td><div class="mhb-it" dir="auto">' + esc(it.desc) + (it.tag ? ' <i class="mhb-tag">' + esc(it.tag) + '</i>' : '') + '</div>';
+    if(it.sub) h += '<div class="mhb-itsub" dir="auto">' + esc(it.sub) + '</div>';
+    (it.imei || []).forEach(function(im, i){ h += '<div class="mhb-itsub">IMEI' + (it.imei.length > 1 ? ' ' + (i+1) : '') + ': ' + esc(im) + '</div>'; });
+    h += '</td><td class="r">' + esc(it.qty) + '</td><td class="r">' + esc(num(it.rate).toLocaleString('en-US')) + '</td><td class="r">' + esc(num(it.amount).toLocaleString('en-US')) + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  h += '<div class="mhb-totals">';
+  h += '<div class="mhb-trow mhb-grand"><span>Total</span><span>' + esc(money(m.total)) + '</span></div>';
+  if(m.received > 0 || m.balance > 0){
+    h += '<div class="mhb-trow"><span>Received</span><span>' + esc(money(m.received)) + '</span></div>';
+    h += '<div class="mhb-trow' + (m.balance > 0 ? ' mhb-due' : '') + '"><span>Balance</span><span>' + esc(money(m.balance)) + '</span></div>';
+  }
+  h += '</div>';
+  if(m.warranty){
+    h += '<div class="mhb-warranty"><div class="mhb-wtitle">\ud83d\udee1\ufe0f ' + esc(m.warranty.label) + '</div>';
+    if(m.warranty.until) h += '<div class="mhb-wsub">Valid till: <b>' + esc(m.warranty.until) + '</b></div>';
+    h += '</div>';
+  }
+  if(m.terms) h += '<div class="mhb-terms"><b>Terms:</b> <span dir="auto">' + esc(m.terms) + '</span></div>';
+  h += '<div class="mhb-foot">Shukriya! Dobara tashreef layein. \ud83d\ude4f</div>';
+  h += '</div>';
+  return h;
+}
+
+/* ---------- WhatsApp text ---------- */
+function billText(m){
+  var L = [];
+  L.push('*' + m.shop.name + '*');
+  if(m.shop.address) L.push(m.shop.address);
+  if(m.shop.phone) L.push('Ph: ' + m.shop.phone);
+  L.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  L.push('\ud83e\uddfe *' + m.title + '*  #' + m.billNo);
+  L.push('Date: ' + fmtDate(m.date) + (m.time ? ' ' + fmtTime12(m.time) : ''));
+  if(m.customer.name) L.push('Customer: ' + m.customer.name);
+  (m.extra || []).forEach(function(x){ if(x && x.value) L.push(x.label + ': ' + x.value); });
+  L.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  m.items.forEach(function(it){
+    L.push('\u2022 *' + it.desc + '*' + (it.tag ? ' (' + it.tag + ')' : ''));
+    if(it.sub) L.push('   ' + it.sub);
+    (it.imei || []).forEach(function(im, i){ L.push('   IMEI' + (it.imei.length > 1 ? ' ' + (i+1) : '') + ': ' + im); });
+    L.push('   ' + it.qty + ' x ' + num(it.rate).toLocaleString('en-US') + ' = ' + num(it.amount).toLocaleString('en-US'));
+  });
+  L.push('\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501');
+  L.push('*Total: ' + money(m.total) + '*');
+  if(m.received > 0 || m.balance > 0){
+    L.push('Received: ' + money(m.received));
+    if(m.balance > 0) L.push('*Balance: ' + money(m.balance) + '*');
+  }
+  if(m.warranty){
+    L.push('');
+    L.push('\ud83d\udee1\ufe0f ' + m.warranty.label + (m.warranty.until ? ' (valid till ' + m.warranty.until + ')' : ''));
+  }
+  if(m.terms){ L.push(''); L.push('Terms: ' + m.terms); }
+  L.push('');
+  L.push('Shukriya! \ud83d\ude4f');
+  return L.join('\n');
+}
+
+/* ---------- Canvas bill (image for WhatsApp) ---------- */
+function layoutBill(c, m, W, draw){
+  var P = 36, y = P, innerW = W - P*2;
+  var FONT = '"Segoe UI",Roboto,"Noto Sans","Noto Nastaliq Urdu",Arial,sans-serif';
+  c.textBaseline = 'top';
+  function font(sz, bold){ c.font = (bold ? '700 ' : '400 ') + sz + 'px ' + FONT; }
+  function put(t, x, yy, o){
+    if(!draw) return;
+    o = o || {};
+    c.fillStyle = o.color || '#111827';
+    c.textAlign = o.align || 'left';
+    c.fillText(t, x, yy);
+  }
+  function wrap(t, maxW){
+    var words = String(t == null ? '' : t).split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function(w){
+      var test = cur ? cur + ' ' + w : w;
+      if(c.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; } else { cur = test; }
+    });
+    if(cur) lines.push(cur);
+    return lines.length ? lines : [''];
+  }
+  function para(t, sz, bold, o){
+    o = o || {};
+    font(sz, bold);
+    var lh = Math.round(sz * 1.35), x0 = o.x != null ? o.x : P, mw = o.maxW || innerW;
+    wrap(t, mw).forEach(function(ln){
+      var x = o.align === 'center' ? W/2 : (o.align === 'right' ? x0 + mw : x0);
+      put(ln, x, y, o); y += lh;
+    });
+  }
+  function rule(color){
+    if(draw){ c.fillStyle = color || '#d1d5db'; c.fillRect(P, y, innerW, 2); }
+    y += 12;
+  }
+  function row(l, r, sz, bold, color){
+    font(sz, bold);
+    put(l, P, y, { color: color });
+    put(r, W - P, y, { align: 'right', color: color });
+    y += Math.round(sz * 1.5);
+  }
+  function box(x, yy, w, h, fill, stroke){
+    if(!draw) return;
+    var r = 14;
+    c.beginPath();
+    c.moveTo(x + r, yy); c.lineTo(x + w - r, yy); c.quadraticCurveTo(x + w, yy, x + w, yy + r);
+    c.lineTo(x + w, yy + h - r); c.quadraticCurveTo(x + w, yy + h, x + w - r, yy + h);
+    c.lineTo(x + r, yy + h); c.quadraticCurveTo(x, yy + h, x, yy + h - r);
+    c.lineTo(x, yy + r); c.quadraticCurveTo(x, yy, x + r, yy); c.closePath();
+    c.fillStyle = fill; c.fill();
+    if(stroke){ c.lineWidth = 2; c.strokeStyle = stroke; c.stroke(); }
+  }
+
+  /* header */
+  para(m.shop.name, 38, true, { align: 'center' });
+  if(m.shop.address) para(m.shop.address, 21, false, { align: 'center', color: '#4b5563' });
+  if(m.shop.phone) para('Ph: ' + m.shop.phone, 21, false, { align: 'center', color: '#4b5563' });
+  y += 6; rule('#111827');
+  para(m.title, 28, true, { align: 'center' });
+  if(m.banner){ y += 2; para(m.banner, 24, true, { align: 'center', color: '#dc2626' }); }
+  y += 6;
+  row('No: ' + m.billNo, fmtDate(m.date) + (m.time ? ' ' + fmtTime12(m.time) : ''), 21, false, '#374151');
+  if(m.customer.name || m.customer.phone){
+    para('Customer: ' + (m.customer.name || '-') + (m.customer.phone ? '  \u00b7  ' + m.customer.phone : ''), 22, true);
+  }
+  (m.extra || []).forEach(function(x){ if(x && x.value) para(x.label + ': ' + x.value, 21, false, { color: '#374151' }); });
+  y += 6; rule();
+
+  /* items */
+  font(19, true);
+  put('Item', P, y, { color: '#6b7280' });
+  put('Qty', W - P - 250, y, { align: 'right', color: '#6b7280' });
+  put('Rate', W - P - 130, y, { align: 'right', color: '#6b7280' });
+  put('Amount', W - P, y, { align: 'right', color: '#6b7280' });
+  y += 30;
+  m.items.forEach(function(it){
+    var top = y, descW = innerW - 330;
+    font(23, true);
+    var lines = wrap(it.desc + (it.tag ? ' (' + it.tag + ')' : ''), descW);
+    lines.forEach(function(ln, i){
+      if(i === 0){
+        font(22, false);
+        put(String(it.qty), W - P - 250, top, { align: 'right' });
+        put(num(it.rate).toLocaleString('en-US'), W - P - 130, top, { align: 'right' });
+        font(22, true);
+        put(num(it.amount).toLocaleString('en-US'), W - P, top, { align: 'right' });
+      }
+      font(23, true); put(ln, P, y); y += 31;
+    });
+    var subs = [];
+    if(it.sub) subs.push(it.sub);
+    (it.imei || []).forEach(function(im, i){ subs.push('IMEI' + (it.imei.length > 1 ? ' ' + (i+1) : '') + ': ' + im); });
+    subs.forEach(function(s){
+      font(19, false);
+      wrap(s, descW).forEach(function(ln){ put(ln, P, y, { color: '#6b7280' }); y += 26; });
+    });
+    y += 8;
+  });
+  rule();
+
+  /* totals */
+  row('Total', money(m.total), 28, true);
+  if(m.received > 0 || m.balance > 0){
+    row('Received', money(m.received), 23, false, '#15803d');
+    if(m.balance > 0) row('Balance', money(m.balance), 26, true, '#dc2626');
+  }
+  y += 10;
+
+  /* warranty */
+  if(m.warranty){
+    var bh = m.warranty.until ? 92 : 62;
+    box(P, y, innerW, bh, '#ecfdf5', '#10b981');
+    font(25, true); put('\ud83d\udee1\ufe0f ' + m.warranty.label, W/2, y + 14, { align: 'center', color: '#065f46' });
+    if(m.warranty.until){ font(21, false); put('Valid till: ' + m.warranty.until, W/2, y + 52, { align: 'center', color: '#065f46' }); }
+    y += bh + 16;
+  }
+  if(m.terms){
+    font(18, true);
+    para('Terms: ' + m.terms, 18, false, { color: '#6b7280' });
+    y += 4;
+  }
+  y += 6;
+  para('Shukriya! Dobara tashreef layein. \ud83d\ude4f', 22, true, { align: 'center', color: '#374151' });
+  y += P - 8;
+  return y;
+}
+function billCanvas(m){
+  var W = 720, scale = 2;
+  var meas = document.createElement('canvas').getContext('2d');
+  var H = Math.ceil(layoutBill(meas, m, W, false));
+  var cv = document.createElement('canvas');
+  cv.width = W * scale; cv.height = H * scale;
+  var c = cv.getContext('2d');
+  c.scale(scale, scale);
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+  layoutBill(c, m, W, true);
+  return cv;
+}
+function canvasToFile(cv, name){
+  return new Promise(function(resolve, reject){
+    cv.toBlob(function(b){
+      if(!b){ reject(new Error('Image banane mein masla hua.')); return; }
+      try{ resolve(new File([b], name, { type: 'image/png' })); }catch(e){ b.name = name; resolve(b); }
+    }, 'image/png');
+  });
+}
+function downloadBlob(file, name){
+  var url = URL.createObjectURL(file);
+  var a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+function openWhatsAppText(m, text){
+  var n = waNumber(m && m.customer && m.customer.phone);
+  var url = 'https://wa.me/' + (n ? n : '') + '?text=' + encodeURIComponent(text);
+  var w = null;
+  try{ w = window.open(url, '_blank', 'noopener'); }catch(e){}
+  if(!w){ try{ location.href = url; }catch(e){} }
+}
+
+
+/* ======================= Bill screen ======================= */
+var billState = { kind: '', id: '', busy: false };
+
+function dataUrlToFile(dataUrl, name){
+  var parts = String(dataUrl).split(',');
+  var bin = atob(parts[1] || '');
+  var arr = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  try{ return new File([arr], name, { type: 'image/png' }); }
+  catch(e){ var b = new Blob([arr], { type: 'image/png' }); b.name = name; return b; }
+}
+
+function findSale(id){
+  try{ return inventory.find(function(x){ return String(x.id) === String(id); }) || null; }catch(e){ return null; }
+}
+
+function ensureBillUi(){
+  if($('mhBillOverlay')) return;
+  var ov = document.createElement('div');
+  ov.className = 'overlay hidden';
+  ov.id = 'mhBillOverlay';
+  ov.innerHTML =
+    '<div class="sheet mhb-sheet">' +
+      '<button type="button" class="safe-page-close" id="mhBillClose" aria-label="Close" title="Close">\u00d7</button>' +
+      '<div class="sheet-handle"></div>' +
+      '<h2 id="mhBillHeading">Bill</h2>' +
+      '<div class="mhb-preview" id="mhBillPreview"></div>' +
+      '<div class="mhb-controls">' +
+        '<div class="field" id="mhBillWarrantyField"><label>\ud83d\udee1\ufe0f Check warranty</label>' +
+          '<div class="two-col">' +
+            '<input id="mhBillWVal" type="number" min="0" inputmode="numeric" placeholder="0 = no warranty">' +
+            '<select id="mhBillWUnit"><option value="day">Days</option><option value="month">Months</option></select>' +
+          '</div>' +
+          '<div class="settings-note" style="margin-top:4px;">Bill par warranty ki akhri tareekh khud likhi jayegi. 0 likhein to warranty nahi aayegi.</div>' +
+        '</div>' +
+        '<div class="two-col">' +
+          '<div class="field"><label>Paper</label><select id="mhBillPaper"><option value="a5">Normal (A5 / PDF)</option><option value="thermal">Thermal 80mm</option></select></div>' +
+          '<div class="field"><label>IMEI on bill</label><select id="mhBillImei"><option value="1">Show IMEI</option><option value="0">Hide IMEI</option></select></div>' +
+        '</div>' +
+        '<details class="mhb-details"><summary>\u2699\ufe0f Terms &amp; default settings</summary>' +
+          '<div class="field" style="margin-top:8px;"><label>Terms (bill ke neeche)</label><textarea id="mhBillTerms" rows="4"></textarea></div>' +
+          '<label class="mhb-check"><input type="checkbox" id="mhBillDefaultW"> Ye warranty aage ke liye default bana dein</label>' +
+          '<button type="button" class="btn-cancel mhb-small" id="mhBillSavePrefs">Save settings</button>' +
+        '</details>' +
+      '</div>' +
+      '<div class="mhb-actions">' +
+        '<button type="button" class="btn-save" id="mhBillPrint">\ud83d\udda8\ufe0f Print / Save PDF</button>' +
+        '<button type="button" class="mhb-wa" id="mhBillWaImg">\ud83d\udcf2 WhatsApp \u2014 bill image</button>' +
+        '<button type="button" class="mhb-wa mhb-wa-alt" id="mhBillWaTxt">\ud83d\udcac WhatsApp \u2014 text message</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+
+  var pr = document.createElement('div');
+  pr.id = 'mhBillPrintRoot';
+  document.body.appendChild(pr);
+  var st = document.createElement('style');
+  st.id = 'mhBillPageStyle';
+  document.head.appendChild(st);
+
+  $('mhBillClose').onclick = function(){ closeOverlay(); };
+  ov.addEventListener('click', function(ev){ if(ev.target === ov) closeOverlay(); });
+  ['mhBillWVal','mhBillWUnit','mhBillPaper','mhBillImei'].forEach(function(id){
+    $(id).addEventListener('input', refreshBill);
+    $(id).addEventListener('change', refreshBill);
+  });
+  $('mhBillPrint').onclick = function(){ guard(printBill); };
+  $('mhBillWaImg').onclick = function(){ guard(shareBillImage); };
+  $('mhBillWaTxt').onclick = function(){ guard(shareBillText); };
+  $('mhBillSavePrefs').onclick = function(){ guard(savePrefsFromUi); };
+}
+
+function guard(fn){
+  try{ fn(); }catch(err){ console.error('Bill action failed', err); toast('Masla aaya: ' + (err && err.message ? err.message : 'dobara try karein')); }
+}
+function closeOverlay(){ try{ requestOverlayClose(); }catch(e){} }
+function openOverlayById(id){
+  var el = $(id);
+  if(!el) return;
+  el.classList.remove('hidden');
+  try{ pushOverlayHistory(id); }catch(e){}
+}
+
+function getRecordForBill(){
+  if(billState.kind === 'sale') return findSale(billState.id);
+  if(billState.kind === 'repair') return repairById(billState.id);
+  return null;
+}
+function currentModel(){
+  var rec = getRecordForBill();
+  if(!rec) return null;
+  var ov = {
+    warrantyValue: $('mhBillWVal').value === '' ? 0 : $('mhBillWVal').value,
+    warrantyUnit: $('mhBillWUnit').value,
+    paper: $('mhBillPaper').value,
+    showImei: $('mhBillImei').value === '1'
+  };
+  return billState.kind === 'sale' ? buildSaleModel(rec, ov) : buildRepairModel(rec, ov);
+}
+function refreshBill(){
+  var m = currentModel();
+  if(!m){ $('mhBillPreview').innerHTML = '<div class="mhb-empty">Record nahi mila.</div>'; return; }
+  $('mhBillPreview').innerHTML = billHtml(m);
+  var wf = $('mhBillWarrantyField');
+  wf.style.display = (m.kind === 'repair' && !m.canWarranty) ? 'none' : '';
+}
+function openBill(kind, id){
+  ensureBillUi();
+  billState.kind = kind; billState.id = String(id);
+  var rec = getRecordForBill();
+  if(!rec){ toast('Record nahi mila.'); return; }
+  var p = getPrefs();
+  var w;
+  if(kind === 'sale'){
+    w = saleWarrantyOf(rec);
+    $('mhBillHeading').textContent = '\ud83e\uddfe Sale bill';
+  } else {
+    w = repairWarrantyOf(rec);
+    $('mhBillHeading').textContent = rec.status === 'delivered' ? '\ud83e\uddfe Repair bill' : '\ud83e\uddfe Repair receipt';
+  }
+  $('mhBillWVal').value = w.value;
+  $('mhBillWUnit').value = w.unit;
+  $('mhBillPaper').value = p.paper === 'thermal' ? 'thermal' : 'a5';
+  $('mhBillImei').value = p.showImei === false ? '0' : '1';
+  $('mhBillTerms').value = (kind === 'repair' ? p.repairTerms : p.terms) || '';
+  $('mhBillDefaultW').checked = false;
+  refreshBill();
+  openOverlayById('mhBillOverlay');
+}
+
+function savePrefsFromUi(){
+  var patch = {
+    paper: $('mhBillPaper').value === 'thermal' ? 'thermal' : 'a5',
+    showImei: $('mhBillImei').value === '1'
+  };
+  patch[billState.kind === 'repair' ? 'repairTerms' : 'terms'] = $('mhBillTerms').value.trim() || (billState.kind === 'repair' ? DEFAULT_REPAIR_TERMS : DEFAULT_TERMS);
+  if($('mhBillDefaultW').checked){
+    var v = Math.max(0, Math.floor(num($('mhBillWVal').value)));
+    if(billState.kind === 'repair'){ patch.repairWarrantyValue = v; patch.repairWarrantyUnit = $('mhBillWUnit').value; }
+    else { patch.warrantyValue = v; patch.warrantyUnit = $('mhBillWUnit').value; }
+  }
+  setPrefs(patch);
+  $('mhBillDefaultW').checked = false;
+  refreshBill();
+  toast('\u2713 Bill settings save ho gayi.');
+}
+
+/* Warranty chosen on the bill screen is written back to the record. */
+function persistWarranty(m){
+  if(!m || isReadOnlyView() || isDemo()) return;
+  var v = Math.max(0, Math.floor(num(m.warrantyValue))), u = m.warrantyUnit === 'month' ? 'month' : 'day';
+  if(m.kind === 'sale') saveSaleWarranty(m.id, v, u);
+  else if(m.kind === 'repair') saveRepairWarranty(m.id, v, u);
+}
+function saveSaleWarranty(id, v, u){
+  var idx = -1;
+  try{ idx = inventory.findIndex(function(x){ return String(x.id) === String(id); }); }catch(e){}
+  if(idx < 0) return;
+  var cur = inventory[idx];
+  var has = cur.warrantyValue !== undefined && cur.warrantyValue !== null && cur.warrantyValue !== '';
+  if(has && num(cur.warrantyValue) === v && (cur.warrantyUnit || 'day') === u) return;
+  var cand = inventory.slice();
+  cand[idx] = Object.assign({}, cur, { warrantyValue: v, warrantyUnit: u });
+  var ok = false;
+  try{ ok = tryCommitInventory(cand); }catch(e){ console.error(e); }
+  if(ok){ try{ render(); }catch(e){} }
+  else toast('Warranty save nahi ho saki (storage check karein).');
+}
+
+/* ---------- print ---------- */
+function printBill(){
+  var m = currentModel();
+  if(!m) return;
+  persistWarranty(m);
+  var root = $('mhBillPrintRoot');
+  root.innerHTML = billHtml(m);
+  $('mhBillPageStyle').textContent = m.paper === 'thermal'
+    ? '@page{size:80mm auto;margin:3mm}'
+    : '@page{size:A5;margin:8mm}';
+  document.body.classList.add('mhb-printing');
+  var cleaned = false;
+  function cleanup(){
+    if(cleaned) return; cleaned = true;
+    document.body.classList.remove('mhb-printing');
+    root.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+    document.removeEventListener('touchstart', cleanup, true);
+    document.removeEventListener('mousedown', cleanup, true);
+  }
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(function(){
+    try{ window.print(); }
+    catch(e){ cleanup(); toast('Is browser mein print support nahi hai. WhatsApp image use karein.'); return; }
+    /* iOS/Android may not fire afterprint reliably: clean up on the next touch */
+    setTimeout(function(){
+      document.addEventListener('touchstart', cleanup, true);
+      document.addEventListener('mousedown', cleanup, true);
+    }, 1500);
+  }, 80);
+}
+
+/* ---------- WhatsApp ---------- */
+function shareBillText(){
+  var m = currentModel();
+  if(!m) return;
+  persistWarranty(m);
+  if(!waNumber(m.customer.phone)) toast('Customer ka number nahi hai \u2014 WhatsApp mein contact khud chunein.');
+  openWhatsAppText(m, billText(m));
+}
+function shareBillImage(){
+  var m = currentModel();
+  if(!m) return;
+  persistWarranty(m);
+  var name = 'Bill-' + m.billNo + '.png';
+  var cv = billCanvas(m);
+  var file = dataUrlToFile(cv.toDataURL('image/png'), name);
+  var data = { files: [file], title: m.shop.name + ' - ' + m.title, text: m.shop.name + ' \u2014 ' + m.title + ' ' + m.billNo };
+  /* navigator.share must run inside the tap, so everything above is synchronous. */
+  if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
+    navigator.share(data).catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      console.warn('share failed', err);
+      downloadBlob(file, name);
+      toast('Bill image download ho gayi \u2014 WhatsApp mein attach karke bhej dein.');
+    });
+    return;
+  }
+  downloadBlob(file, name);
+  toast('Bill image download ho gayi \u2014 WhatsApp chat mein attach karke bhej dein.');
+  setTimeout(function(){
+    openWhatsAppText(m, m.shop.name + ' \u2014 ' + m.title + ' ' + m.billNo + '\nTotal: ' + money(m.total));
+  }, 900);
+}
+
+/* ======================= Sale integration ======================= */
+function injectSellWarranty(){
+  var btn = $('btnSellConfirm');
+  if(!btn || $('s-warranty-value')) return;
+  var actions = btn.parentNode;
+  if(!actions || !actions.parentNode) return;
+  var wrap = document.createElement('div');
+  wrap.className = 'field mhb-sell-warranty';
+  wrap.innerHTML =
+    '<label>\ud83d\udee1\ufe0f Check warranty (bill par likhi jayegi)</label>' +
+    '<div class="two-col">' +
+      '<input id="s-warranty-value" type="number" min="0" inputmode="numeric" placeholder="e.g. 3">' +
+      '<select id="s-warranty-unit"><option value="day">Days</option><option value="month">Months</option></select>' +
+    '</div>' +
+    '<div class="settings-note" style="margin-top:4px;">0 likhein to bill par warranty nahi aayegi.</div>';
+  actions.parentNode.insertBefore(wrap, actions);
+}
+function applySellWarrantyDefaults(){
+  injectSellWarranty();
+  var p = getPrefs();
+  var v = $('s-warranty-value'), u = $('s-warranty-unit');
+  if(v) v.value = p.warrantyValue;
+  if(u) u.value = p.warrantyUnit === 'month' ? 'month' : 'day';
+}
+function hookOpenSell(){
+  var orig = window.openSell;
+  if(typeof orig !== 'function' || orig.__mhWrapped) return;
+  var wrapped = function(){
+    var r = orig.apply(this, arguments);
+    try{ applySellWarrantyDefaults(); }catch(e){ console.warn(e); }
+    return r;
+  };
+  wrapped.__mhWrapped = true;
+  window.openSell = wrapped;
+}
+window.mhAfterSale = function(id){
+  setTimeout(function(){
+    whenStackClear('sellOverlay', function(){
+      try{
+        if(!findSale(id)) return;
+        if(confirm('\u2713 Sale save ho gayi.\n\nCustomer ka bill (print / WhatsApp) banana hai?')) openBill('sale', id);
+      }catch(e){ console.warn(e); }
+    });
+  }, 250);
+};
+document.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('[data-bill]') : null;
+  if(!b) return;
+  ev.preventDefault();
+  guard(function(){ openBill('sale', b.getAttribute('data-bill')); });
+});
+
+
+/* ======================= Repair data layer ======================= */
+var REPAIR_KEY = 'mobileLedger_repairJobs_v1';
+var REPAIR_TOMB_KEY = 'mobileLedger_repairTombs_v1';
+var DEFAULT_REPAIR_TERMS = 'Repair ke baad phone 30 din se zyada dukaan par rehne par dukaan zimmedar nahi. Data ka backup customer khud le. Warranty sirf kiye gaye kaam / badle gaye parts par hai; pani, gira hua ya kisi aur jagah se khula hua phone warranty se bahar hai.';
+var demoJobs = [], demoTombs = [];
+
+var STATUS_META = {
+  received:  { label: 'Received',   icon: '\ud83d\udce5', cls: 'st-received' },
+  repairing: { label: 'In repair',  icon: '\ud83d\udd27', cls: 'st-repairing' },
+  ready:     { label: 'Ready',      icon: '\u2705',       cls: 'st-ready' },
+  delivered: { label: 'Delivered',  icon: '\ud83d\udce6', cls: 'st-delivered' },
+  cancelled: { label: 'Cancelled',  icon: '\u2716\ufe0f', cls: 'st-cancelled' }
+};
+var STATUS_ORDER = ['received', 'repairing', 'ready', 'delivered', 'cancelled'];
+
+function readJobs(){
+  if(isDemo()) return demoJobs.slice();
+  try{
+    var a = JSON.parse(localStorage.getItem(storageKey(REPAIR_KEY)) || '[]');
+    return Array.isArray(a) ? a.filter(Boolean) : [];
+  }catch(e){ return []; }
+}
+function readTombs(){
+  if(isDemo()) return demoTombs.slice();
+  try{
+    var a = JSON.parse(localStorage.getItem(storageKey(REPAIR_TOMB_KEY)) || '[]');
+    return Array.isArray(a) ? a.filter(Boolean) : [];
+  }catch(e){ return []; }
+}
+function writeStore(jobs, tombs){
+  if(isDemo()){ demoJobs = jobs.slice(); demoTombs = tombs.slice(); return true; }
+  try{
+    var k = storageKey(REPAIR_KEY), json = JSON.stringify(jobs);
+    localStorage.setItem(k, json);
+    if(localStorage.getItem(k) !== json) return false;
+    localStorage.setItem(storageKey(REPAIR_TOMB_KEY), JSON.stringify(tombs.slice(-5000)));
+    return true;
+  }catch(e){ console.error('Repair storage failed', e); return false; }
+}
+function stripSync(r){
+  var c = Object.assign({}, r);
+  delete c._syncUpdatedAt; delete c._syncDeviceId;
+  return JSON.stringify(c);
+}
+function commitJobs(next, removedIds){
+  if(isReadOnlyView()){ toast('Admin shop view read-only hai.'); return false; }
+  var old = readJobs(), oldMap = {};
+  old.forEach(function(r){ oldMap[r.id] = r; });
+  var now = Date.now(), dev = deviceId();
+  var prepared = next.map(function(r){
+    var prior = oldMap[r.id];
+    if(!prior || stripSync(prior) !== stripSync(r)) return Object.assign({}, r, { _syncUpdatedAt: now, _syncDeviceId: dev });
+    return r;
+  });
+  var tombs = readTombs(), have = {};
+  tombs.forEach(function(t){ have[t.id] = 1; });
+  (removedIds || []).forEach(function(id){
+    id = String(id);
+    if(!have[id]){ tombs.push({ id: id, deletedAt: now, deviceId: dev }); have[id] = 1; }
+  });
+  if(!writeStore(prepared, tombs)){ toast('Save nahi hua \u2014 phone ki storage check karein.'); return false; }
+  scheduleCloudPush();
+  return true;
+}
+function repairById(id){
+  var a = readJobs();
+  for(var i = 0; i < a.length; i++){ if(String(a[i].id) === String(id)) return a[i]; }
+  return null;
+}
+function repairWarrantyOf(j){
+  var p = getPrefs();
+  var has = j.warrantyValue !== undefined && j.warrantyValue !== null && j.warrantyValue !== '';
+  return {
+    value: has ? Math.max(0, Math.floor(num(j.warrantyValue))) : Math.max(0, Math.floor(num(p.repairWarrantyValue))),
+    unit: has ? (j.warrantyUnit === 'month' ? 'month' : 'day') : (p.repairWarrantyUnit === 'month' ? 'month' : 'day'),
+    saved: has
+  };
+}
+function saveRepairWarranty(id, v, u){
+  var all = readJobs(), idx = -1;
+  for(var i = 0; i < all.length; i++){ if(String(all[i].id) === String(id)){ idx = i; break; } }
+  if(idx < 0) return;
+  var cur = all[idx];
+  if(cur.warrantyValue !== undefined && num(cur.warrantyValue) === v && (cur.warrantyUnit || 'day') === u) return;
+  all[idx] = Object.assign({}, cur, { warrantyValue: v, warrantyUnit: u });
+  commitJobs(all, []);
+  try{ renderRepairList(); }catch(e){}
+}
+
+/* Totals for one job */
+function sumBy(arr, key){
+  return (arr || []).reduce(function(s, x){ return s + Math.max(0, num(x && x[key])); }, 0);
+}
+function calcJob(j){
+  var total = sumBy(j.charges, 'amount');
+  var lineCost = sumBy(j.charges, 'cost');
+  var expTotal = sumBy(j.expenses, 'amount');
+  var paid = sumBy(j.payments, 'amount');
+  var cost = lineCost + expTotal;
+  return { total: total, lineCost: lineCost, expTotal: expTotal, cost: cost, profit: total - cost, paid: paid, balance: Math.max(0, total - paid) };
+}
+function hideProfit(){
+  try{ var pr = cardDisplaySettings && cardDisplaySettings.privacy; return !!(pr && pr.enabled && pr.hideProfit); }catch(e){ return false; }
+}
+function pad4(n){ return String(Math.max(0, Math.floor(n))).padStart(4, '0'); }
+function nextSeq(jobs){
+  var m = 0;
+  jobs.forEach(function(j){ m = Math.max(m, Math.floor(num(j.seq))); });
+  return m + 1;
+}
+
+/* Repair bill / receipt */
+function buildRepairModel(j, o){
+  o = o || {};
+  var p = getPrefs(), c = calcJob(j);
+  var delivered = j.status === 'delivered', cancelled = j.status === 'cancelled';
+  var w = repairWarrantyOf(j);
+  if(o.warrantyValue !== undefined) w.value = Math.max(0, Math.floor(num(o.warrantyValue)));
+  if(o.warrantyUnit) w.unit = o.warrantyUnit === 'month' ? 'month' : 'day';
+  var startISO = j.deliveredDate || todayISOSafe();
+  var until = delivered ? addWarranty(startISO, w.value, w.unit) : null;
+  var items = (j.charges || []).filter(function(ch){ return ch && (ch.desc || num(ch.amount) > 0); }).map(function(ch){
+    return { desc: ch.desc || (ch.type === 'product' ? 'Product' : 'Repair service'), tag: ch.type === 'product' ? 'Product' : 'Service', sub: '', imei: [], qty: 1, rate: num(ch.amount), amount: num(ch.amount) };
+  });
+  if(!items.length) items = [{ desc: 'Repair charges (final amount baad mein)', tag: '', sub: '', imei: [], qty: 1, rate: 0, amount: 0 }];
+  var extra = [];
+  var dev = j.device || '';
+  if(dev) extra.push({ label: 'Device', value: dev });
+  if(j.imei && p.showImei !== false && o.showImei !== false) extra.push({ label: 'IMEI', value: j.imei });
+  if(j.problem) extra.push({ label: 'Problem', value: j.problem });
+  if(j.accessories) extra.push({ label: 'Received with', value: j.accessories });
+  if(!delivered && !cancelled){
+    extra.push({ label: 'Status', value: STATUS_META[j.status] ? STATUS_META[j.status].label : '' });
+    if(j.expectedDate) extra.push({ label: 'Expected delivery', value: fmtDate(j.expectedDate) });
+  }
+  if(delivered && j.date) extra.push({ label: 'Received on', value: fmtDate(j.date) });
+  return {
+    kind: 'repair',
+    id: String(j.id),
+    title: delivered ? 'REPAIR BILL' : (cancelled ? 'REPAIR JOB \u2014 CANCELLED' : 'REPAIR RECEIPT'),
+    billNo: j.jobNo || ('R-' + pad4(j.seq)),
+    date: delivered ? (j.deliveredDate || j.date || todayISOSafe()) : (j.date || todayISOSafe()),
+    time: delivered ? '' : (j.time || ''),
+    shop: shopInfo(),
+    customer: { name: j.customer || '', phone: j.customerNumber || '' },
+    items: items,
+    total: c.total, received: c.paid, balance: c.balance,
+    extra: extra,
+    warranty: (delivered && w.value) ? { label: warrantyLabel(w.value, w.unit) + ' Repair Warranty', until: until ? fmtDate(until) : '', value: w.value, unit: w.unit } : null,
+    warrantyValue: w.value, warrantyUnit: w.unit,
+    canWarranty: delivered,
+    terms: String(p.repairTerms || DEFAULT_REPAIR_TERMS).trim(),
+    banner: '',
+    paper: o.paper || p.paper
+  };
+}
+
+/* ======================= Isolated cloud sync (own Firestore doc) ======================= */
+var cloudNote = '';           /* '' | 'ok' | 'rules' | 'error' */
+var pushTimer = null, pushing = false, pushAgain = false;
+var unsubRepair = null, listenKey = '';
+
+function cloudBaseReady(){
+  try{
+    return !!(window.firebase && typeof fbDb !== 'undefined' && fbDb && typeof fbUser !== 'undefined' && fbUser &&
+      userShopId && !isDemo() && !isReadOnlyView() &&
+      (userRole === 'admin' || userAccessStatus === 'active'));
+  }catch(e){ return false; }
+}
+function repairDocRef(){ return fbDb.collection('shops').doc(String(userShopId) + '__repairs'); }
+
+function mergeAll(lj, lt, rj, rt){
+  var tombMap = {};
+  (lt || []).concat(rt || []).forEach(function(t){
+    if(!t || !t.id) return;
+    var cur = tombMap[t.id];
+    if(!cur || num(t.deletedAt) > num(cur.deletedAt)) tombMap[t.id] = t;
+  });
+  var map = {};
+  (lj || []).concat(rj || []).forEach(function(r){
+    if(!r || !r.id) return;
+    var cur = map[r.id];
+    if(!cur || num(r._syncUpdatedAt) > num(cur._syncUpdatedAt)) map[r.id] = r;
+  });
+  return {
+    jobs: Object.keys(map).filter(function(id){ return !tombMap[id]; }).map(function(id){ return map[id]; }),
+    tombs: Object.keys(tombMap).map(function(id){ return tombMap[id]; })
+  };
+}
+function signature(jobs){
+  return (jobs || []).map(function(r){ return r.id + ':' + num(r._syncUpdatedAt); }).sort().join('|');
+}
+function setCloudNote(code){
+  cloudNote = code;
+  var el = $('mhRepairCloud');
+  if(!el) return;
+  if(code === 'rules') el.innerHTML = '\u26a0\ufe0f Repair data abhi sirf is phone mein hai. Cloud sync ke liye naye <b>firestore.rules</b> publish karein (SETUP.txt dekhein).';
+  else if(code === 'error') el.innerHTML = '\u26a0\ufe0f Repair cloud sync abhi nahi ho saka \u2014 internet milte hi dobara hoga.';
+  else if(code === 'ok') el.innerHTML = '\u2601\ufe0f Repair data cloud par sync hai.';
+  else el.innerHTML = '';
+  el.className = 'mhr-cloud' + (code === 'rules' || code === 'error' ? ' warn' : '');
+}
+function scheduleCloudPush(){
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(cloudSync, 1500);
+}
+function cloudSync(){
+  if(!cloudBaseReady() || !navigator.onLine) return Promise.resolve(false);
+  if(pushing){ pushAgain = true; return Promise.resolve(false); }
+  pushing = true;
+  var ref = repairDocRef();
+  return fbDb.runTransaction(function(tx){
+    return tx.get(ref).then(function(snap){
+      var r = snap.exists ? (snap.data() || {}) : {};
+      var res = mergeAll(readJobs(), readTombs(), Array.isArray(r.jobs) ? r.jobs : [], Array.isArray(r.tombs) ? r.tombs : []);
+      tx.set(ref, { jobs: res.jobs, tombs: res.tombs.slice(-5000), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      return res;
+    });
+  }).then(function(res){
+    var cur = mergeAll(readJobs(), readTombs(), res.jobs, res.tombs);
+    writeStore(cur.jobs, cur.tombs);
+    setCloudNote('ok');
+    refreshRepairUi();
+  }).catch(function(err){
+    console.warn('Repair cloud sync failed', err);
+    setCloudNote(err && err.code === 'permission-denied' ? 'rules' : 'error');
+  }).then(function(){
+    pushing = false;
+    if(pushAgain){ pushAgain = false; scheduleCloudPush(); }
+  });
+}
+function ensureListener(){
+  var key = '';
+  try{ if(cloudBaseReady()) key = String(userShopId) + '|' + fbUser.uid; }catch(e){ key = ''; }
+  if(key === listenKey) return;
+  if(unsubRepair){ try{ unsubRepair(); }catch(e){} unsubRepair = null; }
+  listenKey = key;
+  if(!key) return;
+  try{
+    unsubRepair = repairDocRef().onSnapshot(function(snap){
+      if(snap.metadata && snap.metadata.fromCache && navigator.onLine) return;
+      if(!snap.exists){ if(readJobs().length) scheduleCloudPush(); return; }
+      var d = snap.data() || {};
+      var rj = Array.isArray(d.jobs) ? d.jobs : [];
+      var res = mergeAll(readJobs(), readTombs(), rj, Array.isArray(d.tombs) ? d.tombs : []);
+      var before = signature(readJobs());
+      if(signature(res.jobs) !== before || res.tombs.length !== readTombs().length){
+        writeStore(res.jobs, res.tombs);
+        refreshRepairUi();
+      }
+      if(signature(res.jobs) !== signature(rj)) scheduleCloudPush();
+      else setCloudNote('ok');
+    }, function(err){
+      console.warn('Repair listener error', err);
+      setCloudNote(err && err.code === 'permission-denied' ? 'rules' : 'error');
+    });
+  }catch(e){ console.warn('Repair listener failed', e); }
+}
+
+/* ---------- hooks used by the main app (backup / restore / clear) ---------- */
+window.mhRepairsForBackup = function(){ try{ return readJobs(); }catch(e){ return []; } };
+window.mhRepairsRestore = function(arr){
+  try{
+    if(!Array.isArray(arr)) return false;
+    var incoming = arr.filter(function(r){ return r && typeof r === 'object'; }).map(function(r){
+      return Object.assign({}, r, { id: r.id ? String(r.id) : newId('rj') });
+    });
+    var keep = {}; incoming.forEach(function(r){ keep[r.id] = 1; });
+    var removed = readJobs().filter(function(r){ return !keep[r.id]; }).map(function(r){ return r.id; });
+    var ok = commitJobs(incoming, removed);
+    /* make sure restored records beat cloud copies */
+    return ok;
+  }catch(e){ console.error(e); return false; }
+};
+window.mhRepairsClear = function(){
+  try{ var ids = readJobs().map(function(r){ return r.id; }); if(ids.length) commitJobs([], ids); }catch(e){}
+};
+window.mhRepairsLoadDemo = function(arr){ demoJobs = Array.isArray(arr) ? arr.slice() : []; demoTombs = []; };
+
+
+/* ======================= Repair screens ======================= */
+var rFilter = 'active', rSearch = '';
+var form = { id: '', base: null, status: 'received' };
+var EXP_CHIPS = ['Screen', 'Battery', 'Charging port', 'Back cover', 'Board / IC', 'Software', 'Labour', 'Other'];
+
+function stackHas(id){ try{ return overlayHistoryStack.indexOf(id) !== -1; }catch(e){ return false; } }
+/* history.back() is asynchronous: wait for the overlay to really leave the stack before opening another one. */
+function whenStackClear(id, fn){
+  var tries = 0;
+  (function wait(){
+    if(!stackHas(id) || tries++ > 30){ fn(); return; }
+    setTimeout(wait, 40);
+  })();
+}
+
+function ensureRepairUi(){
+  if($('mhRepairOverlay')) return;
+  var list = document.createElement('div');
+  list.className = 'overlay hidden';
+  list.id = 'mhRepairOverlay';
+  list.innerHTML =
+    '<div class="sheet mhr-sheet">' +
+      '<button type="button" class="safe-page-close" id="mhRepairClose" aria-label="Close" title="Close">\u00d7</button>' +
+      '<div class="sheet-handle"></div>' +
+      '<div class="mhr-top"><h2>\ud83d\udee0\ufe0f Repairing</h2><button type="button" class="btn-save mhr-new" id="mhRepairNew">+ New job</button></div>' +
+      '<div class="mhr-cloud" id="mhRepairCloud"></div>' +
+      '<div class="mhr-summary" id="mhRepairSummary"></div>' +
+      '<div class="chip-row mhr-filters" id="mhRepairFilters"></div>' +
+      '<div class="field" style="margin:10px 0 8px;"><input id="mhRepairSearch" type="search" placeholder="Search customer, number, device, job no\u2026" autocomplete="off"></div>' +
+      '<div id="mhRepairList"></div>' +
+    '</div>';
+  document.body.appendChild(list);
+
+  var ed = document.createElement('div');
+  ed.className = 'overlay hidden';
+  ed.id = 'mhRepairEditOverlay';
+  ed.innerHTML =
+    '<div class="sheet mhr-sheet">' +
+      '<button type="button" class="safe-page-close" id="mhRepairEditClose" aria-label="Close" title="Close">\u00d7</button>' +
+      '<div class="sheet-handle"></div>' +
+      '<h2 id="mhRepairEditTitle">New repair job</h2>' +
+      '<div class="two-col">' +
+        '<div class="field"><label>Customer name</label><input id="rj-customer" list="appContactNames" placeholder="Naam" autocomplete="off"></div>' +
+        '<div class="field"><label>Customer number</label><input id="rj-number" list="appContactNumbers" type="tel" inputmode="tel" placeholder="03xx-xxxxxxx" autocomplete="off"></div>' +
+      '</div>' +
+      '<div class="field"><label>Device (brand + model) <span class="mhr-req">*</span></label><input id="rj-device" placeholder="e.g. Samsung A12" autocomplete="off"></div>' +
+      '<div class="two-col">' +
+        '<div class="field"><label>IMEI (optional)</label><input id="rj-imei" inputmode="numeric" placeholder="15 digit"></div>' +
+        '<div class="field"><label>Saath mila (optional)</label><input id="rj-acc" placeholder="SIM tray, cover\u2026"></div>' +
+      '</div>' +
+      '<div class="field"><label>Problem / fault <span class="mhr-req">*</span></label><textarea id="rj-problem" rows="2" placeholder="e.g. Screen toot gayi, charging nahi hota"></textarea></div>' +
+      '<div class="two-col">' +
+        '<div class="field"><label>Received date</label><input id="rj-date" type="date"></div>' +
+        '<div class="field"><label>Expected delivery</label><input id="rj-expected" type="date"></div>' +
+      '</div>' +
+      '<div class="sec-label">Status</div><div class="chip-row" id="rj-status"></div>' +
+
+      '<div class="mhr-block"><div class="sec-label">\ud83d\udcb0 Charges \u2014 customer se kitna lena hai</div>' +
+        '<div class="settings-note" style="margin:2px 0 8px;"><b>Service</b> = kaam ki ujrat. <b>Product</b> = jo part/accessory customer ko diya. "Your cost" mein us par apna kharcha likhein (optional).</div>' +
+        '<div id="rj-charges"></div>' +
+        '<div class="mhr-addrow"><button type="button" class="add-extra-buy" id="rj-add-service">+ Service</button><button type="button" class="add-extra-buy" id="rj-add-product">+ Product</button></div>' +
+      '</div>' +
+
+      '<div class="mhr-block"><div class="sec-label">\ud83e\uddfe Repair expenses \u2014 aap ka kharcha</div>' +
+        '<div class="settings-note" style="margin:2px 0 8px;">Parts, technician ki ujrat ya koi bhi kharcha jo is repair par laga.</div>' +
+        '<div class="chip-row" id="rj-exp-chips"></div>' +
+        '<div id="rj-expenses" style="margin-top:8px;"></div>' +
+        '<button type="button" class="add-extra-buy" id="rj-add-expense">+ Expense</button>' +
+      '</div>' +
+
+      '<div class="mhr-block"><div class="sec-label">\ud83d\udcb5 Payments received (advance / baad ki payment)</div>' +
+        '<div id="rj-payments"></div>' +
+        '<button type="button" class="add-extra-buy" id="rj-add-payment">+ Payment</button>' +
+      '</div>' +
+
+      '<div class="mhr-totals" id="rj-totals"></div>' +
+
+      '<div class="field"><label>\ud83d\udee1\ufe0f Repair warranty (delivery ke baad bill par)</label>' +
+        '<div class="two-col"><input id="rj-w-val" type="number" min="0" inputmode="numeric" placeholder="0 = no warranty"><select id="rj-w-unit"><option value="day">Days</option><option value="month">Months</option></select></div></div>' +
+      '<div class="field"><label>Notes</label><input id="rj-notes" placeholder="Koi khaas baat"></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn-cancel" id="rj-cancel">Cancel</button><button type="button" class="btn-save" id="rj-save">Save job</button></div>' +
+      '<button type="button" class="mhr-delete" id="rj-delete">\ud83d\uddd1\ufe0f Delete this job</button>' +
+    '</div>';
+  document.body.appendChild(ed);
+
+  $('mhRepairClose').onclick = closeOverlay;
+  list.addEventListener('click', function(ev){ if(ev.target === list) closeOverlay(); });
+  $('mhRepairNew').onclick = function(){ guard(function(){ openRepairEdit(''); }); };
+  $('mhRepairSearch').addEventListener('input', function(){ rSearch = this.value.trim().toLowerCase(); renderRepairList(); });
+  $('mhRepairFilters').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-filter]');
+    if(!b) return;
+    rFilter = b.getAttribute('data-filter');
+    renderRepairList();
+  });
+  $('mhRepairList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-act]');
+    if(!b) return;
+    var card = b.closest('.mhr-card');
+    if(!card) return;
+    guard(function(){ repairAction(card.getAttribute('data-id'), b.getAttribute('data-act')); });
+  });
+
+  $('mhRepairEditClose').onclick = closeOverlay;
+  $('rj-cancel').onclick = closeOverlay;
+  ed.addEventListener('click', function(ev){ if(ev.target === ed) closeOverlay(); });
+  $('rj-save').onclick = function(){ guard(saveRepairForm); };
+  $('rj-delete').onclick = function(){ guard(deleteRepairFromForm); };
+  $('rj-add-service').onclick = function(){ addChargeRow({ type: 'service' }, true); };
+  $('rj-add-product').onclick = function(){ addChargeRow({ type: 'product' }, true); };
+  $('rj-add-expense').onclick = function(){ addExpenseRow({}, true); };
+  $('rj-add-payment').onclick = function(){ addPaymentRow({ date: todayISOSafe() }, true); };
+  $('rj-exp-chips').innerHTML = EXP_CHIPS.map(function(c){ return '<span class="chip-opt" data-exp="' + esc(c) + '">' + esc(c) + '</span>'; }).join('');
+  $('rj-exp-chips').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-exp]');
+    if(b) addExpenseRow({ desc: b.getAttribute('data-exp') }, true);
+  });
+  ed.addEventListener('input', updateFormTotals);
+  ed.addEventListener('click', function(ev){
+    var x = ev.target.closest('.mhr-x');
+    if(x){ var row = x.closest('.mhr-row'); if(row){ row.remove(); updateFormTotals(); } }
+  });
+  $('rj-status').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-status]');
+    if(!b) return;
+    form.status = b.getAttribute('data-status');
+    renderStatusChips();
+  });
+}
+
+/* ---------- list ---------- */
+function repairSummary(jobs){
+  var d = new Date(), ym = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  var s = { active: 0, ready: 0, due: 0, income: 0, cost: 0, profit: 0 };
+  jobs.forEach(function(j){
+    var c = calcJob(j);
+    if(j.status === 'received' || j.status === 'repairing' || j.status === 'ready') s.active++;
+    if(j.status === 'ready') s.ready++;
+    if(j.status !== 'cancelled') s.due += c.balance;
+    if(j.status === 'delivered' && String(j.deliveredDate || j.date || '').slice(0, 7) === ym){
+      s.income += c.total; s.cost += c.cost;
+    }
+  });
+  s.profit = s.income - s.cost;
+  return s;
+}
+function jobMatches(j, q){
+  if(!q) return true;
+  var hay = [j.jobNo, j.customer, j.customerNumber, j.device, j.problem, j.imei, j.notes].join(' ').toLowerCase();
+  return hay.indexOf(q) !== -1;
+}
+function nextAction(j){
+  if(j.status === 'received') return { act: 'start', label: '\ud83d\udd27 Start repair' };
+  if(j.status === 'repairing') return { act: 'ready', label: '\u2705 Mark ready' };
+  if(j.status === 'ready') return { act: 'deliver', label: '\ud83d\udce6 Deliver' };
+  return null;
+}
+function jobCardHtml(j){
+  var c = calcJob(j), st = STATUS_META[j.status] || STATUS_META.received, nx = nextAction(j), hp = hideProfit();
+  var profitCls = c.profit >= 0 ? 'pos' : 'neg';
+  var h = '<div class="mhr-card ' + st.cls + '" data-id="' + esc(j.id) + '">';
+  h += '<div class="mhr-card-top"><b>' + esc(j.jobNo || '') + '</b><span class="mhr-badge ' + st.cls + '">' + st.icon + ' ' + st.label + '</span></div>';
+  h += '<div class="mhr-who" dir="auto">' + esc(j.customer || 'Walk-in customer') + (j.customerNumber ? ' \u00b7 ' + esc(j.customerNumber) : '') + '</div>';
+  h += '<div class="mhr-dev" dir="auto">' + esc(j.device) + '</div>';
+  h += '<div class="mhr-prob" dir="auto">' + esc(j.problem) + '</div>';
+  var dates = 'Received ' + esc(fmtDate(j.date));
+  if(j.status === 'delivered' && j.deliveredDate) dates += ' \u00b7 Delivered ' + esc(fmtDate(j.deliveredDate));
+  else if(j.expectedDate && j.status !== 'cancelled') dates += ' \u00b7 Expected ' + esc(fmtDate(j.expectedDate));
+  h += '<div class="mhr-dates">' + dates + '</div>';
+  h += '<div class="mhr-money"><div><span>Charge</span><b>' + esc(money(c.total)) + '</b></div>' +
+       '<div><span>Expense</span><b>' + esc(money(c.cost)) + '</b></div>' +
+       '<div><span>Profit</span><b class="' + profitCls + '">' + (hp ? '\u2022\u2022\u2022' : esc(money(c.profit))) + '</b></div></div>';
+  if(c.balance > 0 && j.status !== 'cancelled') h += '<div class="mhr-due">Balance due: ' + esc(money(c.balance)) + '</div>';
+  h += '<div class="mhr-actions">';
+  if(nx) h += '<button type="button" class="mhr-primary" data-act="' + nx.act + '">' + nx.label + '</button>';
+  if(j.status === 'ready') h += '<button type="button" data-act="notify">\ud83d\udcf2 Ready msg</button>';
+  h += '<button type="button" data-act="bill">\ud83e\uddfe ' + (j.status === 'delivered' ? 'Bill' : 'Receipt') + '</button>';
+  h += '<button type="button" data-act="edit">Edit</button>';
+  h += '</div></div>';
+  return h;
+}
+function renderRepairList(){
+  var host = $('mhRepairList');
+  if(!host) return;
+  var jobs = readJobs();
+  var s = repairSummary(jobs), hp = hideProfit();
+  $('mhRepairSummary').innerHTML =
+    '<div class="mhr-sum"><span>Active jobs</span><b>' + s.active + '</b></div>' +
+    '<div class="mhr-sum"><span>Ready to deliver</span><b>' + s.ready + '</b></div>' +
+    '<div class="mhr-sum"><span>To collect</span><b class="' + (s.due > 0 ? 'neg' : '') + '">' + esc(money(s.due)) + '</b></div>' +
+    '<div class="mhr-sum"><span>This month income</span><b>' + esc(money(s.income)) + '</b></div>' +
+    '<div class="mhr-sum"><span>This month expense</span><b>' + esc(money(s.cost)) + '</b></div>' +
+    '<div class="mhr-sum"><span>This month profit</span><b class="' + (s.profit >= 0 ? 'pos' : 'neg') + '">' + (hp ? '\u2022\u2022\u2022' : esc(money(s.profit))) + '</b></div>';
+  var counts = { active: 0, ready: 0, delivered: 0, all: jobs.length };
+  jobs.forEach(function(j){
+    if(j.status === 'received' || j.status === 'repairing' || j.status === 'ready') counts.active++;
+    if(j.status === 'ready') counts.ready++;
+    if(j.status === 'delivered') counts.delivered++;
+  });
+  var f = [['active', 'Active'], ['ready', 'Ready'], ['delivered', 'Delivered'], ['all', 'All']];
+  $('mhRepairFilters').innerHTML = f.map(function(x){
+    return '<span class="chip-opt' + (rFilter === x[0] ? ' on' : '') + '" data-filter="' + x[0] + '">' + x[1] + ' (' + counts[x[0]] + ')</span>';
+  }).join('');
+  var rows = jobs.filter(function(j){
+    if(rFilter === 'active' && !(j.status === 'received' || j.status === 'repairing' || j.status === 'ready')) return false;
+    if(rFilter === 'ready' && j.status !== 'ready') return false;
+    if(rFilter === 'delivered' && j.status !== 'delivered') return false;
+    return jobMatches(j, rSearch);
+  }).sort(function(a, b){
+    return String(b.date || '').localeCompare(String(a.date || '')) || (num(b.seq) - num(a.seq));
+  });
+  if(!rows.length){
+    host.innerHTML = '<div class="empty">' + (jobs.length ? 'Is filter mein koi job nahi.' : 'Abhi koi repair job nahi. Upar "+ New job" dabayein.') + '</div>';
+    return;
+  }
+  host.innerHTML = rows.map(jobCardHtml).join('');
+}
+function refreshRepairUi(){
+  var ov = $('mhRepairOverlay');
+  if(ov && !ov.classList.contains('hidden')) renderRepairList();
+}
+function openRepairList(){
+  if(isReadOnlyView()){ toast('Admin shop view mein repairing available nahi.'); return; }
+  ensureRepairUi();
+  setCloudNote(cloudNote);
+  renderRepairList();
+  openOverlayById('mhRepairOverlay');
+  ensureListener();
+  scheduleCloudPush();
+}
+
+/* ---------- status actions ---------- */
+function updateJob(id, patch){
+  var all = readJobs(), idx = -1;
+  for(var i = 0; i < all.length; i++){ if(String(all[i].id) === String(id)){ idx = i; break; } }
+  if(idx < 0) return false;
+  all[idx] = Object.assign({}, all[idx], patch);
+  return commitJobs(all, []);
+}
+function repairAction(id, act){
+  var j = repairById(id);
+  if(!j) return;
+  if(act === 'edit'){ openRepairEdit(id); return; }
+  if(act === 'bill'){ openBill('repair', id); return; }
+  if(act === 'start'){ if(updateJob(id, { status: 'repairing' })) renderRepairList(); return; }
+  if(act === 'ready'){
+    if(updateJob(id, { status: 'ready' })){
+      renderRepairList();
+      if(j.customerNumber && confirm('\u2713 Job ready mark ho gayi.\n\nCustomer ko WhatsApp par batana hai?')) notifyReady(repairById(id));
+    }
+    return;
+  }
+  if(act === 'notify'){ notifyReady(j); return; }
+  if(act === 'deliver'){ deliverJob(j); return; }
+}
+function notifyReady(j){
+  if(!j) return;
+  var c = calcJob(j), sh = shopInfo();
+  var L = [];
+  L.push('Assalam o Alaikum' + (j.customer ? ' ' + j.customer : '') + ',');
+  L.push('Aap ka *' + j.device + '* repair ho gaya hai \u2705');
+  if(c.total > 0) L.push('Total: ' + money(c.total) + (c.balance > 0 ? ' | Balance: *' + money(c.balance) + '*' : ''));
+  L.push('Barae meherbani dukaan se wasool kar lein.');
+  L.push('');
+  L.push('*' + sh.name + '*' + (sh.phone ? '\nPh: ' + sh.phone : ''));
+  var n = waNumber(j.customerNumber);
+  var url = 'https://wa.me/' + (n || '') + '?text=' + encodeURIComponent(L.join('\n'));
+  var w = null;
+  try{ w = window.open(url, '_blank', 'noopener'); }catch(e){}
+  if(!w){ try{ location.href = url; }catch(e){} }
+}
+function deliverJob(j){
+  var c = calcJob(j), payments = (j.payments || []).slice();
+  if(c.total <= 0 && !confirm('Is job mein abhi koi charge likha nahi hua (Rs. 0). Phir bhi deliver mark karein?')) return;
+  if(c.balance > 0){
+    if(confirm('Balance ' + money(c.balance) + ' abhi customer se mil gaya?\n\nOK = haan, payment record kar do\nCancel = abhi nahi (balance baqi rahega)')){
+      payments.push({ id: newId('pay'), amount: c.balance, date: todayISOSafe(), note: 'Delivery par payment' });
+    }
+  }
+  if(!updateJob(j.id, { status: 'delivered', deliveredDate: todayISOSafe(), payments: payments })) return;
+  renderRepairList();
+  toast('\u2713 Delivered \u2014 profit ab is mahine ke hisab mein shamil hai.');
+  setTimeout(function(){
+    try{ if(confirm('Final bill (print / WhatsApp) banana hai?')) openBill('repair', j.id); }catch(e){}
+  }, 250);
+}
+
+/* ---------- job form ---------- */
+function renderStatusChips(){
+  $('rj-status').innerHTML = STATUS_ORDER.map(function(k){
+    var m = STATUS_META[k];
+    return '<span class="chip-opt' + (form.status === k ? ' on' : '') + '" data-status="' + k + '">' + m.icon + ' ' + m.label + '</span>';
+  }).join('');
+}
+function rowRemoveBtn(){ return '<button type="button" class="mhr-x" aria-label="Remove">\u00d7</button>'; }
+function addChargeRow(d, focus){
+  d = d || {};
+  var row = document.createElement('div');
+  row.className = 'mhr-row mhr-charge';
+  row.setAttribute('data-rid', d.id || newId('chg'));
+  row.innerHTML =
+    '<input class="mhr-desc" placeholder="' + (d.type === 'product' ? 'Product (e.g. Battery / Cover)' : 'Service (e.g. Screen change)') + '" value="' + esc(d.desc || '') + '">' +
+    '<select class="mhr-type"><option value="service"' + (d.type !== 'product' ? ' selected' : '') + '>Service</option><option value="product"' + (d.type === 'product' ? ' selected' : '') + '>Product</option></select>' +
+    '<input class="mhr-amt" type="number" min="0" inputmode="decimal" placeholder="Charge Rs." value="' + (d.amount ? esc(d.amount) : '') + '">' +
+    '<input class="mhr-cost" type="number" min="0" inputmode="decimal" placeholder="Your cost Rs." value="' + (d.cost ? esc(d.cost) : '') + '">' +
+    rowRemoveBtn();
+  $('rj-charges').appendChild(row);
+  if(focus){ var i = row.querySelector('.mhr-desc'); if(i) i.focus(); }
+}
+function addExpenseRow(d, focus){
+  d = d || {};
+  var row = document.createElement('div');
+  row.className = 'mhr-row mhr-expense';
+  row.setAttribute('data-rid', d.id || newId('exp'));
+  row.innerHTML =
+    '<input class="mhr-desc" placeholder="Expense (e.g. Screen from market)" value="' + esc(d.desc || '') + '">' +
+    '<input class="mhr-amt" type="number" min="0" inputmode="decimal" placeholder="Rs." value="' + (d.amount ? esc(d.amount) : '') + '">' +
+    rowRemoveBtn();
+  $('rj-expenses').appendChild(row);
+  if(focus){ var i = row.querySelector('.mhr-amt'); if(i) i.focus(); }
+  updateFormTotals();
+}
+function addPaymentRow(d, focus){
+  d = d || {};
+  var row = document.createElement('div');
+  row.className = 'mhr-row mhr-payment';
+  row.setAttribute('data-rid', d.id || newId('pay'));
+  row.innerHTML =
+    '<input class="mhr-amt" type="number" min="0" inputmode="decimal" placeholder="Amount Rs." value="' + (d.amount ? esc(d.amount) : '') + '">' +
+    '<input class="mhr-date" type="date" value="' + esc(d.date || todayISOSafe()) + '">' +
+    '<input class="mhr-desc" placeholder="Note (advance / final)" value="' + esc(d.note || '') + '">' +
+    rowRemoveBtn();
+  $('rj-payments').appendChild(row);
+  if(focus){ var i = row.querySelector('.mhr-amt'); if(i) i.focus(); }
+}
+function readCharges(){
+  var out = [];
+  $('rj-charges').querySelectorAll('.mhr-row').forEach(function(r){
+    var desc = r.querySelector('.mhr-desc').value.trim(), amt = num(r.querySelector('.mhr-amt').value), cost = num(r.querySelector('.mhr-cost').value);
+    if(!desc && !amt && !cost) return;
+    out.push({ id: r.getAttribute('data-rid'), desc: desc, type: r.querySelector('.mhr-type').value === 'product' ? 'product' : 'service', amount: Math.max(0, amt), cost: Math.max(0, cost) });
+  });
+  return out;
+}
+function readExpenses(){
+  var out = [];
+  $('rj-expenses').querySelectorAll('.mhr-row').forEach(function(r){
+    var desc = r.querySelector('.mhr-desc').value.trim(), amt = num(r.querySelector('.mhr-amt').value);
+    if(!desc && !amt) return;
+    out.push({ id: r.getAttribute('data-rid'), desc: desc, amount: Math.max(0, amt) });
+  });
+  return out;
+}
+function readPayments(){
+  var out = [];
+  $('rj-payments').querySelectorAll('.mhr-row').forEach(function(r){
+    var amt = num(r.querySelector('.mhr-amt').value);
+    if(!(amt > 0)) return;
+    out.push({ id: r.getAttribute('data-rid'), amount: amt, date: r.querySelector('.mhr-date').value || todayISOSafe(), note: r.querySelector('.mhr-desc').value.trim() });
+  });
+  return out;
+}
+function updateFormTotals(){
+  var host = $('rj-totals');
+  if(!host) return;
+  var c = calcJob({ charges: readCharges(), expenses: readExpenses(), payments: readPayments() });
+  var hp = hideProfit();
+  host.innerHTML =
+    '<div><span>Total charge</span><b>' + esc(money(c.total)) + '</b></div>' +
+    '<div><span>Total expense</span><b>' + esc(money(c.cost)) + '</b></div>' +
+    '<div><span>Profit</span><b class="' + (c.profit >= 0 ? 'pos' : 'neg') + '">' + (hp ? '\u2022\u2022\u2022' : esc(money(c.profit))) + '</b></div>' +
+    '<div><span>Received</span><b>' + esc(money(c.paid)) + '</b></div>' +
+    '<div><span>Balance</span><b class="' + (c.balance > 0 ? 'neg' : '') + '">' + esc(money(c.balance)) + '</b></div>';
+}
+function openRepairEdit(id){
+  ensureRepairUi();
+  var j = id ? repairById(id) : null;
+  if(id && !j){ toast('Job nahi mili.'); return; }
+  form.id = j ? j.id : '';
+  form.base = j;
+  form.status = j ? j.status : 'received';
+  $('mhRepairEditTitle').textContent = j ? ('Edit job ' + (j.jobNo || '')) : 'New repair job';
+  $('rj-customer').value = j ? (j.customer || '') : '';
+  $('rj-number').value = j ? (j.customerNumber || '') : '';
+  $('rj-device').value = j ? (j.device || '') : '';
+  $('rj-imei').value = j ? (j.imei || '') : '';
+  $('rj-acc').value = j ? (j.accessories || '') : '';
+  $('rj-problem').value = j ? (j.problem || '') : '';
+  $('rj-date').value = j ? (j.date || todayISOSafe()) : todayISOSafe();
+  $('rj-expected').value = j ? (j.expectedDate || '') : '';
+  $('rj-notes').value = j ? (j.notes || '') : '';
+  var w = j ? repairWarrantyOf(j) : { value: getPrefs().repairWarrantyValue, unit: getPrefs().repairWarrantyUnit };
+  $('rj-w-val').value = w.value;
+  $('rj-w-unit').value = w.unit === 'month' ? 'month' : 'day';
+  $('rj-charges').innerHTML = ''; $('rj-expenses').innerHTML = ''; $('rj-payments').innerHTML = '';
+  var charges = j && j.charges && j.charges.length ? j.charges : [{ type: 'service' }];
+  charges.forEach(function(c){ addChargeRow(c, false); });
+  (j && j.expenses || []).forEach(function(x){ addExpenseRow(x, false); });
+  (j && j.payments || []).forEach(function(p){ addPaymentRow(p, false); });
+  renderStatusChips();
+  $('rj-delete').style.display = j ? '' : 'none';
+  updateFormTotals();
+  openOverlayById('mhRepairEditOverlay');
+}
+function saveRepairForm(){
+  var device = $('rj-device').value.trim(), problem = $('rj-problem').value.trim();
+  if(!device){ alert('Device (brand + model) likhna zaroori hai.'); $('rj-device').focus(); return; }
+  if(!problem){ alert('Problem / fault likhna zaroori hai.'); $('rj-problem').focus(); return; }
+  var all = readJobs();
+  var base = form.id ? all.filter(function(x){ return String(x.id) === String(form.id); })[0] : null;
+  var status = form.status;
+  var job = Object.assign({}, base || {}, {
+    id: base ? base.id : newId('rj'),
+    seq: base ? base.seq : nextSeq(all),
+    customer: $('rj-customer').value.trim(),
+    customerNumber: $('rj-number').value.trim(),
+    device: device,
+    imei: $('rj-imei').value.trim(),
+    accessories: $('rj-acc').value.trim(),
+    problem: problem,
+    date: $('rj-date').value || todayISOSafe(),
+    time: base ? (base.time || '') : nowTimeHM(),
+    expectedDate: $('rj-expected').value || '',
+    status: status,
+    charges: readCharges(),
+    expenses: readExpenses(),
+    payments: readPayments(),
+    warrantyValue: Math.max(0, Math.floor(num($('rj-w-val').value))),
+    warrantyUnit: $('rj-w-unit').value === 'month' ? 'month' : 'day',
+    notes: $('rj-notes').value.trim()
+  });
+  if(!job.jobNo) job.jobNo = 'R-' + pad4(job.seq);
+  if(status === 'delivered') job.deliveredDate = job.deliveredDate || todayISOSafe();
+  else job.deliveredDate = '';
+  var next = base ? all.map(function(x){ return String(x.id) === String(job.id) ? job : x; }) : all.concat([job]);
+  if(!commitJobs(next, [])) return;
+  var jid = job.id, wasNew = !base, nowDelivered = status === 'delivered' && (!base || base.status !== 'delivered');
+  closeOverlay();
+  whenStackClear('mhRepairEditOverlay', function(){
+    renderRepairList();
+    toast('\u2713 Repair job save ho gayi.');
+    if(wasNew || nowDelivered){
+      setTimeout(function(){
+        try{
+          var q = nowDelivered ? 'Final bill (print / WhatsApp) banana hai?' : 'Customer ke liye receipt (print / WhatsApp) banani hai?';
+          if(confirm(q)) openBill('repair', jid);
+        }catch(e){}
+      }, 250);
+    }
+  });
+}
+function deleteRepairFromForm(){
+  if(!form.id) return;
+  if(!confirm('Ye repair job delete kar dein? Ye wapis nahi aayegi.')) return;
+  var all = readJobs().filter(function(x){ return String(x.id) !== String(form.id); });
+  if(!commitJobs(all, [form.id])) return;
+  try{ schedulePush(); }catch(e){}
+  closeOverlay();
+  whenStackClear('mhRepairEditOverlay', function(){ renderRepairList(); toast('Job delete ho gayi.'); });
+}
+
+/* ======================= Menu + init ======================= */
+function injectMenu(){
+  var anchor = $('btnUdhar');
+  if(!anchor || $('btnRepairing')) return;
+  var b = document.createElement('button');
+  b.className = 'menu-item';
+  b.id = 'btnRepairing';
+  b.type = 'button';
+  b.innerHTML = '<span class="menu-item-icon">\ud83d\udee0\ufe0f</span><span class="menu-item-text">Repairing</span>';
+  anchor.parentNode.insertBefore(b, anchor.nextSibling);
+  b.addEventListener('click', function(){
+    var menu = $('menuDropdown');
+    if(menu) menu.classList.add('hidden');
+    try{ syncMenuOpenState(); }catch(e){}
+    guard(openRepairList);
+  });
+}
+function init(){
+  try{ ensureBillUi(); }catch(e){ console.warn('bill ui', e); }
+  try{ ensureRepairUi(); }catch(e){ console.warn('repair ui', e); }
+  try{ injectSellWarranty(); hookOpenSell(); }catch(e){ console.warn('sell hook', e); }
+  try{ injectMenu(); }catch(e){ console.warn('menu', e); }
+  setInterval(function(){ try{ ensureListener(); }catch(e){} }, 4000);
+  window.addEventListener('online', function(){ scheduleCloudPush(); });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+window.__mhBR = { addWarranty: addWarranty, calcJob: calcJob, readJobs: readJobs, commitJobs: commitJobs, mergeAll: mergeAll, repairSummary: repairSummary, repairAction: repairAction, openBill: openBill, layoutBill: layoutBill, buildSaleModel: buildSaleModel, waNumber: waNumber };
+
 })();
 
 </script>
