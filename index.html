@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v283 — Item types: Used Mobile (default), New Mobile, Accessories (categories + Other); shown in stock list, Marketplace and Analytics. Previous: v282 — Editing an entry or restoring a draft no longer expands "More details"; the "+ Add more Details" button stays. Previous: v281 — App always opens from the start (last-screen restore removed); entry draft is restored automatically when a new entry is opened again after closing with ×/Cancel/Back. Previous: v280 — Pieces hide RAM for Apple; no dashboard flash at startup; app reopens on the last screen; unfinished entries are kept as a draft. Previous: v279 — Extra pieces show the real options with the main entry's choice pre-selected (follows the main entry until changed); bigger Piece heading. Previous: v278 — Extra pieces open by default; Buy price + Sell range + IMEI 1 + IMEI 2 sit in the primary section (before "Add more Details"); extra pieces no longer inherit IMEI 2. Previous: v277 — Extra pieces: hiding rules now beat the sheet CSS (More details really hides the rest), explicit "Buy price alag hai?" toggle per piece. Previous: v276 — Extra pieces: same field order as normal entry (Status, RAM, Storage, Condition, Box, Charger, Warranty, IMEI) + "Add more Details" for the rest; Condition and Company Warranty can now differ per piece. Previous: v275 — Extra pieces also on already-saved entries; each extra piece has "Same as above" / "Different info" modes with primary fields + "More details". Previous: v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
+<!-- v284 — Item types: Company Warranty hidden for New Mobile; new top-level "Other" product type; Used/New/Accessory/Other tag on every entry (stock, sold, Marketplace, shop page); product-specific expense label; quantity for accessories/other; Analytics type filter + per-type period breakdown. Previous: v283 — Item types: Used Mobile (default), New Mobile, Accessories (categories + Other); shown in stock list, Marketplace and Analytics. Previous: v282 — Editing an entry or restoring a draft no longer expands "More details"; the "+ Add more Details" button stays. Previous: v281 — App always opens from the start (last-screen restore removed); entry draft is restored automatically when a new entry is opened again after closing with ×/Cancel/Back. Previous: v280 — Pieces hide RAM for Apple; no dashboard flash at startup; app reopens on the last screen; unfinished entries are kept as a draft. Previous: v279 — Extra pieces show the real options with the main entry's choice pre-selected (follows the main entry until changed); bigger Piece heading. Previous: v278 — Extra pieces open by default; Buy price + Sell range + IMEI 1 + IMEI 2 sit in the primary section (before "Add more Details"); extra pieces no longer inherit IMEI 2. Previous: v277 — Extra pieces: hiding rules now beat the sheet CSS (More details really hides the rest), explicit "Buy price alag hai?" toggle per piece. Previous: v276 — Extra pieces: same field order as normal entry (Status, RAM, Storage, Condition, Box, Charger, Warranty, IMEI) + "Add more Details" for the rest; Condition and Company Warranty can now differ per piece. Previous: v275 — Extra pieces also on already-saved entries; each extra piece has "Same as above" / "Different info" modes with primary fields + "More details". Previous: v274 — Add many pieces of one model at once: "Kitne piece?" stepper, pieces inherit "Main jaisa", per-piece overrides, copy-from-previous. Previous: v273 — Marketplace: address mandatory (shop settings, listing, normal user), address shown on every card; location filter lists ALL cities and falls back to nearest cities (with km) when none match. Previous: v272 — Marketplace: brand chips from real listings, every filter as chips, City + Area on listings (entry form) and shown on cards, Save button back on all cards. Previous: v271 — Marketplace filter bar: wraps (nothing cut off), collapsible with active-filter count; no Save button on own listings. Previous: v270 — Marketplace: full filters (custom price range, RAM, storage, battery, posted, negotiable), more sorting, city-first, favourites, saved searches + alerts, Call/WhatsApp (seller opt-in), negotiable tag, renew + expiry, admin Reports screen. Previous: v269 — Marketplace filters + sort, verified/featured badges, report + safety tips, shop reviews/ratings. Previous: v268 — Marketplace publish options regrouped into one clean card placed above "+ Add more Details". Previous: v267 — Optional Marketplace description on shop entries; owners can edit their listing straight from Marketplace. Previous: v266 — Shop page theme + safe-area (back/close reachable); visible unread pill + top banner notifications. Previous: v265 — Chat ticks (sent/delivered/seen), unread badges + alerts, comment notifications, shareable post links, shop profile opens above Marketplace. Previous: v264 — Real Chat (buyer<->seller, live) and Community (posts, likes, comments, share). Previous: v263 — Marketplace: publish is ON by default for new entries and the checkbox is reset on every open (no stale state); faster parallel publish; only the MAX of the sell range is shown/published. Previous: v262 — Deleted/sold/unavailable entries are now removed from the Marketplace automatically; Community and Chats screens got close (×) buttons. Previous: v261 — Marketplace publish fix: owner/admin account can now publish its own shop stock; blocked publish now shows a clear message instead of failing silently; public feed limit raised. Previous: v260 — Urdu RTL: isolate battery percentage values and keep Urdu time suffix (شام/دوپہر/صبح/رات) in the correct visual order. Display-only; data and calculations unchanged. Previous: v255 — Form keyboard scrolling centralized; removed competing global field-lift and 45vh crop overlay (UX only). Previous: v254 — Add/Edit sheet now fits the visible area above the keyboard (button bar and last fields reachable); page no longer peeks through above the keyboard (CSS only). Previous: v253 — Keyboard lift now picks the real scroll panel (ignores chip rows/small boxes) and no longer reacts to dropdowns (UX only). Previous: v252 — Keyboard: tapped field now stays above the sticky button bar too; bar slims down while the keyboard is open (UX only). Previous: v251 — Keyboard lift reduced: field moves only as far as needed to sit just above the keyboard bar (UX only). Previous: v250 — Tapped input is lifted into the free area above the keyboard on every screen (UX only). Previous: v249 — Urdu wording: rent reminder amount label, stats 'خریدے', 'قیمت خرید', card 'خریداری کا وقت' (text only). Previous: v248 — Urdu stat boxes centred, date/time/% bidi order fixed, email/password field alignment, focused field lifted above keyboard (display/UX only). Previous: v247 — Header layout via CSS grid: eye beside the language switch, sync status on its own full-width row (CSS only). Previous: v246 — English/Urdu switch no longer overflows to the right edge and now uses dark-header colours (CSS only). Previous: v245 — Added notranslate markers so Chrome no longer shows the 'Translate page?' popup (head/html attributes only, no logic). Previous: v244 — Dark colour limited to the top bar; stats/period pill/storage bar back on white; extra right spacing for the English/Urdu switch (CSS only). Previous: v243 — Header colour changed to dark slate #2f333e and every red unified to #ed1c24 (CSS/colour values only). Previous: v242 — Header colors restored to original; Entry and Expense floating buttons share the same bottom offset (CSS only). Previous: v241 — Restored original header and expense floating-button design (CSS removal only). Previous: v240 — UI Fix Pack — 28 Nov 2026: CSS-only fixes (tokens, contrast, touch targets, banners, header, cards, FABs, sheets, analytics, settings, auth, Urdu). Previous: v239 — Full App Urdu Visual Polish — 27 Nov 2026: Extended Urdu-only readability, RTL spacing, form controls, buttons, cards, lists, tables and sheets across the app. English mode, business logic, calculations, Firebase and data schema unchanged. -->
 
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
@@ -2741,7 +2741,7 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
 
     <div class="field"><label>Buy price <span style="color:var(--danger);">*</span></label><input id="f-buy" type="text" inputmode="decimal" placeholder="e.g. 45k" required><div class="price-hint" id="f-buy-hint"></div></div>
 
-    <div class="sec-label" style="margin-top:14px;">📱 Is mobile par hua extra kharcha</div>
+    <div class="sec-label" id="phoneExpenseLabel" style="margin-top:14px;">📱 Is mobile par hua extra kharcha</div>
     <div id="f-phone-expenses" class="phone-expense-list"></div>
     <div class="add-expense-inline" id="addPhoneExpenseInline" role="button" tabindex="0" aria-label="Add phone expense" title="Extra kharcha add karein">+</div>
     <div class="cost-summary" id="entryTotalCostSummary"><span>Total Cost on This Mobile</span><strong id="entryTotalCostValue">—</strong></div>
@@ -8539,10 +8539,10 @@ function saveEntry(){
   if(!buyRawForRequired && !formState.isSold) missingMandatory.push('Buy Price');
   (function(){
     var __t=window.__mhItemType||'used',keep=null;
-    if(__t==='new')keep=function(m){return ['Condition','Battery Health','Box','Charger'].indexOf(m)===-1;};
-    if(__t==='accessory')keep=function(m){return ['Brand','Model','Buy Price'].indexOf(m)!==-1;};
+    if(__t==='new')keep=function(m){return ['Condition','Battery Health','Box','Charger','Company Warranty'].indexOf(m)===-1;};
+    if(__t==='accessory'||__t==='other')keep=function(m){return ['Brand','Model','Buy Price'].indexOf(m)!==-1;};
     if(keep){for(var i=missingMandatory.length-1;i>=0;i--){if(!keep(missingMandatory[i]))missingMandatory.splice(i,1);}}
-    if(__t==='accessory'){var bi=missingMandatory.indexOf('Brand');if(bi>-1)missingMandatory[bi]='Category (accessory ki qism)';var mi=missingMandatory.indexOf('Model');if(mi>-1)missingMandatory[mi]='Product name';}
+    if(__t==='accessory'||__t==='other'){var bi=missingMandatory.indexOf('Brand');if(bi>-1)missingMandatory[bi]=(__t==='other'?'Product type (kis qism ka product hai)':'Category (accessory ki qism)');var mi=missingMandatory.indexOf('Model');if(mi>-1)missingMandatory[mi]='Product name';}
   })();
   if(missingMandatory.length){
     alert('Ye mandatory fields complete/select karein:\n\n• ' + missingMandatory.join('\n• '));
@@ -8597,11 +8597,11 @@ function saveEntry(){
     lastUpdated: todayStr()
   };
   data.itemType = window.__mhItemType || 'used';
-  if(data.itemType==='new'){ data.condition='New'; data.box = formState.box || 'Yes'; }
-  if(data.itemType==='accessory'){
+  if(data.itemType==='new'){ data.condition='New'; data.box = formState.box || 'Yes'; data.companyWarranty = ''; }
+  if(data.itemType==='accessory' || data.itemType==='other'){
     data.accessoryCategory = String(window.__mhAccCategory || brand || '').trim();
     ['ram','storage','condition','network','box','charger','companyWarranty','battery','packing','faceid','truetone','display','touch','camera','body','openrepair'].forEach(function(k){data[k]='';});
-    data.status = 'Accessory'; data.statusDetail = ''; data.imei = ''; data.imei2 = '';
+    data.status = (data.itemType==='other') ? 'Other' : 'Accessory'; data.statusDetail = ''; data.imei = ''; data.imei2 = '';
   }
 
   // Marketplace preference is part of the inventory record itself. Capture it
@@ -16468,7 +16468,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
    rows=rows.filter(function(x){return Number(x.quantity||0)>0;});
    document.getElementById('publicShopProfileCount').textContent=rows.length+' available mobile(s)';
    if(!rows.length){host.innerHTML='<div style="padding:18px;border:1px dashed var(--border,#666);border-radius:13px;opacity:.75;">Is shop ki koi available published mobile listing nahi.</div>';return;}
-   host.innerHTML=rows.map(function(x){var specs=[x.ram&&('RAM '+x.ram),x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);return '<article style="border:1px solid var(--border,#555);border-radius:14px;background:var(--card,#222);overflow:hidden;"><div style="padding:14px 14px 9px;display:flex;justify-content:space-between;gap:8px;"><strong>'+esc([x.brand,x.model].filter(Boolean).join(' '))+'</strong><strong style="color:var(--accent,#f59e0b);white-space:nowrap;">'+esc((function(){var mp=marketplaceMaxPrice(x.priceRange);if(!mp)return 'Price not provided';var n=parsePrice(mp);return (n!==null&&typeof exactPriceText==='function')?('Rs. '+exactPriceText(n)):mp;})())+'</strong></div><div style="padding:0 14px 13px;display:flex;flex-wrap:wrap;gap:6px;">'+specs.map(function(t){return '<span style="font-size:11px;padding:5px 8px;border-radius:7px;background:rgba(127,127,127,.13);">'+esc(t)+'</span>';}).join('')+'</div><div style="padding:9px 14px;border-top:1px solid var(--border,#555);font-size:11px;opacity:.7;">Available · '+esc(x.quantity||1)+' pcs</div></article>';}).join('');
+   host.innerHTML=rows.map(function(x){var specs=[(window.mhTypeLabel?window.mhTypeLabel(x):''),x.ram&&('RAM '+x.ram),x.storage,x.condition,x.batteryHealth&&('Battery '+x.batteryHealth),x.status].filter(Boolean);return '<article style="border:1px solid var(--border,#555);border-radius:14px;background:var(--card,#222);overflow:hidden;"><div style="padding:14px 14px 9px;display:flex;justify-content:space-between;gap:8px;"><strong>'+esc([x.brand,x.model].filter(Boolean).join(' '))+'</strong><strong style="color:var(--accent,#f59e0b);white-space:nowrap;">'+esc((function(){var mp=marketplaceMaxPrice(x.priceRange);if(!mp)return 'Price not provided';var n=parsePrice(mp);return (n!==null&&typeof exactPriceText==='function')?('Rs. '+exactPriceText(n)):mp;})())+'</strong></div><div style="padding:0 14px 13px;display:flex;flex-wrap:wrap;gap:6px;">'+specs.map(function(t){return '<span style="font-size:11px;padding:5px 8px;border-radius:7px;background:rgba(127,127,127,.13);">'+esc(t)+'</span>';}).join('')+'</div><div style="padding:9px 14px;border-top:1px solid var(--border,#555);font-size:11px;opacity:.7;">Available · '+esc(x.quantity||1)+' pcs</div></article>';}).join('');
   }catch(err){console.warn('Public shop profile load failed',err);host.innerHTML='<div style="padding:18px;opacity:.75;">Shop listings access nahi ho sakin. Firestore public-read rules check karein.</div>';}
  }
  function bindFeed(){
@@ -16880,6 +16880,40 @@ document.addEventListener('click',function(ev){
 #mhTypeBreakdown .mh-tb-h{font-weight:850;margin-bottom:8px}
 .mh-tb-grid{display:grid;grid-template-columns:1.6fr .8fr 1.1fr .8fr 1.1fr;gap:6px;padding:7px 0;border-top:1px solid var(--border,#e2e5eb);font-size:13px;align-items:center}
 .mh-tb-head{border-top:0;font-size:11px;opacity:.65;font-weight:800}.mh-tb-grid .neg{color:#d33}.mh-tb-grid .pos{color:#16703a;font-weight:800}
+</style>
+<style id="phase42-css">
+/* v284: item types — 4 type buttons (2x2), Other product, warranty hidden for New, tags, analytics filter */
+#mhItemType .mh-it-row{flex-wrap:wrap}
+#mhItemType .mh-it-row button{flex:1 1 calc(50% - 6px);min-width:120px}
+#mhOthSec,#mhNmQtySec{margin-top:10px}
+#mhOthSec>b,#mhNmQtySec>b{display:block;font-size:12px;opacity:.65;margin-bottom:6px}
+#mhOthName,#mhNmQty{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid var(--border,#e2e5eb);border-radius:12px;background:#fff;color:#191b22;font:inherit}
+/* New mobile always has full company warranty -> never ask for it (main form + extra pieces) */
+#overlay.mh-it-new [data-entry-group="companyWarranty"],
+#overlay.mh-it-new #companyWarrantyField,
+#overlay.mh-it-new .extra-piece-block .ep-chip-row[data-field="companyWarranty"],
+#overlay.mh-it-new .extra-piece-block [data-for="companyWarranty"]{display:none!important}
+/* "Other" product behaves like a simple product entry (same hidden mobile-only fields as Accessories) */
+#overlay.mh-it-oth #mhAccSec{display:none!important}
+/* tags */
+.badge.mh-type-used{background:#eef0f4!important;color:#3a3f4b!important}
+.badge.mh-type-oth{background:#f3e8ff!important;color:#6b21a8!important}
+.mh-neg.mh-tag-used{background:#eef0f4;color:#3a3f4b}
+.mh-neg.mh-tag-new{background:#e6f6ec;color:#16703a}
+.mh-neg.mh-tag-acc{background:#eaf0ff;color:#2a4ea3}
+.mh-neg.mh-tag-oth{background:#f3e8ff;color:#6b21a8}
+/* analytics type filter + breakdown */
+#mhAnTypeRow{margin:10px 0 6px;padding:10px 12px;border:1px solid var(--border,#e2e5eb);border-radius:14px;background:var(--surface,#fff)}
+#mhAnTypeRow .mh-an-h{font-size:12px;font-weight:800;opacity:.7;margin-bottom:8px}
+#mhAnTypeRow .mh-an-chips{display:flex;gap:6px;flex-wrap:wrap}
+#mhAnTypeRow .mh-an-chips button{border:1px solid var(--border,#e2e5eb);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;font-weight:800}
+#mhAnTypeRow .mh-an-chips button.on{background:#ed1c24;border-color:#ed1c24;color:#fff}
+#mhAnTypeRow .mh-an-note{margin-top:8px;font-size:12px;opacity:.8}
+#mhTypeBreakdown .mh-tb-sub{font-size:11px;opacity:.65;margin:0 0 8px;line-height:1.4}
+#mhTypeBreakdown .mh-tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#mhTypeBreakdown .mh-tb-grid{grid-template-columns:1.5fr .7fr 1fr .8fr .7fr 1fr 1fr;min-width:520px;font-size:12px}
+#mhTypeBreakdown .mh-tb-head{font-size:10.5px}
+
 </style>
 <style id="phase40-css">
 #mhDraftBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid #f3d27a;border-radius:12px;background:#fff8e1;color:#6b4a00;font-size:13px;font-weight:700;line-height:1.35}
@@ -17802,80 +17836,139 @@ setInterval(function(){
 function $(i){return document.getElementById(i);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var CATS=['Chargers','Charging Cables','Earphones','Headphones','Earbuds','Speakers','Bluetooth Speakers','Power Banks','Covers & Cases','Mobile Stands','Mobile Holders','Car Mobile Holders','External Memory','Smart Watch','Screen Protectors','Converters','Selfie Sticks','Mobile Tripods','Ring Lights','Stylus Pens'];
-var TYPES={used:'📱 Used Mobile','new':'🆕 New Mobile',accessory:'🎧 Accessories'};
-window.__mhItemType='used';window.__mhAccCategory='';window.__mhTypeFilter='all';
+var TYPES={used:'📱 Used Mobile','new':'🆕 New Mobile',accessory:'🎧 Accessories',other:'➕ Other'};
+var SHORT={used:'📱 Used','new':'🆕 New',accessory:'🎧 Accessories',other:'➕ Other'};
+var ORDER=['used','new','accessory','other'];
+window.__mhItemType='used';window.__mhAccCategory='';window.__mhTypeFilter='all';window.__mhAnType='all';window.__mhAnBypass=false;
 function sheetOpen(){var o=$('overlay');return !!o&&!o.classList.contains('hidden');}
-function typeOf(e){return (e&&e.itemType)||'used';}
+function typeOf(e){var t=(e&&e.itemType)||'used';return TYPES[t]?t:'used';}
+function isNM(t){return t==='accessory'||t==='other';}
+function isUr(){return document.body.classList.contains('mh-urdu-mode');}
 function fnum(n){return Number(n||0).toLocaleString('en-US');}
+function catOf(x){return String((x&&(x.accessoryCategory||x.category))||'').trim();}
 
-/* ---------- entry form: type selector + accessory category ---------- */
-function setCat(c,silent){
-  window.__mhAccCategory=c;
-  document.querySelectorAll('#mhAccChips button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c||(b.getAttribute('data-c')==='__other'&&c&&CATS.indexOf(c)===-1));});
-  var oth=$('mhAccOther'),isOther=c&&CATS.indexOf(c)===-1;if(oth){oth.style.display=(isOther||c==='__other')?'block':'none';if(isOther)oth.value=c;}
-  var real=(c&&c!=='__other')?c:'';
+/* Single label used for a type tag (works for stock rows AND public marketplace rows). */
+window.mhTypeLabel=function(x){
+  var t=typeOf(x);
+  if(t==='used')return '📱 Used';
+  if(t==='new')return '🆕 New';
+  var c=catOf(x)||String((x&&x.brand)||'').trim();
+  return (t==='other'?'➕ ':'🎧 ')+(c||(t==='other'?'Other':'Accessory'));
+};
+
+/* ---------- entry form: type selector, accessory category, "Other" product ---------- */
+function fillBrand(real){
   try{
-    var chip=document.querySelector('#brandChips .chip-opt[data-val="Other"]');if(chip&&!(typeof formState!=='undefined'&&formState.brand==='Other'))chip.click();
-    if(typeof formState!=='undefined')formState.brand='Other';
+    if(typeof formState!=='undefined'){
+      if(formState.brand!=='Other'){var chip=document.querySelector('#brandChips .chip-opt[data-val="Other"]');if(chip)chip.click();}
+      formState.brand='Other';
+    }
     var bo=$('f-brand-other');if(bo){bo.value=real;bo.dispatchEvent(new Event('input',{bubbles:true}));}
   }catch(e){}
 }
+function setCat(c){
+  window.__mhAccCategory=c;
+  document.querySelectorAll('#mhAccChips button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c||(b.getAttribute('data-c')==='__other'&&c&&CATS.indexOf(c)===-1));});
+  var oth=$('mhAccOther'),isOther=c&&CATS.indexOf(c)===-1;
+  if(oth){oth.style.display=(isOther||c==='__other')?'block':'none';if(isOther)oth.value=c;}
+  fillBrand((c&&c!=='__other')?c:'');
+}
+function setOther(text){window.__mhAccCategory=text;fillBrand(text);}
+function relabelExpense(t){
+  var lab=$('phoneExpenseLabel');if(!lab)return;
+  if(isNM(t)){
+    var want=isUr()?'📦 اس پروڈکٹ پر ہونے والا اضافی خرچہ':'📦 Is product par hua extra kharcha';
+    if(lab.textContent!==want)lab.textContent=want;
+    lab.setAttribute('data-mh-nm','1');
+  }else if(lab.getAttribute('data-mh-nm')==='1'){
+    lab.removeAttribute('data-mh-nm');
+    lab.textContent='📱 Is mobile par hua extra kharcha';
+  }
+}
+function syncQtyBox(){var q=$('f-qty'),b=$('mhNmQty');if(q&&b)b.value=String(Math.max(1,Number(q.value)||1));}
 function setType(t,cat){
-  if(!TYPES[t])t='used';var prev=window.__mhItemType;window.__mhItemType=t;
-  var ov=$('overlay');if(ov){ov.classList.toggle('mh-it-new',t==='new');ov.classList.toggle('mh-it-acc',t==='accessory');}
+  if(!TYPES[t])t='used';
+  var prev=window.__mhItemType;window.__mhItemType=t;
+  var editing=(typeof editingId!=='undefined'&&editingId);
+  var ov=$('overlay');
+  if(ov){ov.classList.toggle('mh-it-new',t==='new');ov.classList.toggle('mh-it-acc',isNM(t));ov.classList.toggle('mh-it-oth',t==='other');}
   document.querySelectorAll('#mhItemType [data-t]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
   var sec=$('mhAccSec');if(sec)sec.style.display=(t==='accessory')?'block':'none';
+  var osec=$('mhOthSec');if(osec)osec.style.display=(t==='other')?'block':'none';
+  var qsec=$('mhNmQtySec');if(qsec)qsec.style.display=isNM(t)?'block':'none';
   var lab=document.querySelector('[data-entry-group="model"] label');
-  if(lab){if(!lab.dataset.orig)lab.dataset.orig=lab.textContent;lab.textContent=(t==='accessory')?'Product name *':lab.dataset.orig;}
-  if(t==='accessory'){setCat(cat||window.__mhAccCategory||'');}
-  else if(prev==='accessory'&&typeof formState!=='undefined'&&!(typeof editingId!=='undefined'&&editingId)){
-    formState.brand='';var bo=$('f-brand-other');if(bo)bo.value='';
-    document.querySelectorAll('#brandChips .chip-opt').forEach(function(c){c.classList.remove('on');});
-    window.__mhAccCategory='';
+  if(lab){if(!lab.dataset.orig)lab.dataset.orig=lab.textContent;lab.textContent=isNM(t)?'Product name *':lab.dataset.orig;}
+  relabelExpense(t);
+  var carry=(prev===t)?window.__mhAccCategory:'';
+  if(t==='accessory'){setCat(cat||carry||'');syncQtyBox();}
+  else if(t==='other'){var v=cat||carry||'';var oi=$('mhOthName');if(oi)oi.value=v;setOther(v);syncQtyBox();}
+  else{
+    if(t==='new'){
+      /* A new mobile always carries the full company warranty, so the field is not asked. */
+      var w=$('f-company-warranty');if(w)w.value='';
+      document.querySelectorAll('#companyWarrantyChips .chip-opt').forEach(function(c){c.classList.remove('on');});
+    }
+    if(isNM(prev)&&typeof formState!=='undefined'&&!editing){
+      formState.brand='';var bo=$('f-brand-other');if(bo)bo.value='';
+      document.querySelectorAll('#brandChips .chip-opt').forEach(function(c){c.classList.remove('on');});
+      window.__mhAccCategory='';
+      var q=$('f-qty');if(q)q.value=1;
+    }
   }
 }
 window.mhSetItemType=setType;
 function ensureUI(){
   var ov=$('overlay'),title=$('sheetTitle');if(!ov||!title||$('mhItemType'))return;
   var box=document.createElement('div');box.id='mhItemType';
-  box.innerHTML='<div class="mh-it-row">'+Object.keys(TYPES).map(function(k){return '<button type="button" data-t="'+k+'"'+(k==='used'?' class="on"':'')+'>'+TYPES[k]+'</button>';}).join('')+'</div>'+
+  box.innerHTML='<div class="mh-it-row">'+ORDER.map(function(k){return '<button type="button" data-t="'+k+'"'+(k==='used'?' class="on"':'')+'>'+TYPES[k]+'</button>';}).join('')+'</div>'+
     '<div id="mhAccSec" style="display:none"><b>Accessory ki qism chunein</b><div class="mh-chips" id="mhAccChips">'+CATS.map(function(c){return '<button type="button" data-c="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'<button type="button" data-c="__other">➕ Other (apna product)</button></div>'+
-    '<input id="mhAccOther" maxlength="40" style="display:none" placeholder="Apni cheez ka naam likhein (jaise Mouse, LED Bulb…)"></div>';
+    '<input id="mhAccOther" maxlength="40" style="display:none" placeholder="Apni cheez ka naam likhein (jaise Mouse, LED Bulb…)"></div>'+
+    '<div id="mhOthSec" style="display:none"><b>Kis qism ka product hai?</b>'+
+    '<input id="mhOthName" maxlength="40" placeholder="Jaise Mouse, Router, Keyboard, LED Bulb…"></div>'+
+    '<div id="mhNmQtySec" style="display:none"><b>Quantity (kitne piece)</b><input id="mhNmQty" type="number" inputmode="numeric" min="1" value="1"></div>';
   title.insertAdjacentElement('afterend',box);
   box.addEventListener('click',function(e){
     if(box.classList.contains('mh-it-lock'))return;
     var t=e.target.closest('[data-t]');if(t){setType(t.getAttribute('data-t'));return;}
     var c=e.target.closest('[data-c]');if(c)setCat(c.getAttribute('data-c'));
   });
-  $('mhAccOther').addEventListener('input',function(){window.__mhAccCategory=this.value.trim();
-    var bo=$('f-brand-other');if(bo){bo.value=this.value.trim();bo.dispatchEvent(new Event('input',{bubbles:true}));}
-    if(typeof formState!=='undefined')formState.brand='Other';});
+  $('mhAccOther').addEventListener('input',function(){window.__mhAccCategory=this.value.trim();fillBrand(this.value.trim());});
+  $('mhOthName').addEventListener('input',function(){setOther(this.value.trim());});
+  $('mhNmQty').addEventListener('input',function(){var q=$('f-qty');if(q)q.value=String(Math.max(1,Math.floor(Number(this.value)||1)));});
+  /* Quantity stays editable on an existing entry (only the type itself is locked). */
+  var qs=$('mhNmQtySec');if(qs)qs.style.pointerEvents='auto';
 }
 var lastKey='';
 setInterval(function(){
   ensureUI();
   if(!sheetOpen()){lastKey='';return;}
+  relabelExpense(window.__mhItemType||'used');
   var key=(typeof editingId!=='undefined'&&editingId)||'new';
   if(key===lastKey)return;lastKey=key;
   var box=$('mhItemType');if(!box)return;
   if(key==='new'){box.classList.remove('mh-it-lock');setType('used');}
   else{var e=(typeof inventory!=='undefined')?inventory.filter(function(x){return x.id===key;})[0]:null;
-    box.classList.add('mh-it-lock');setType(typeOf(e),(e&&e.accessoryCategory)||'');}
+    box.classList.add('mh-it-lock');setType(typeOf(e),catOf(e));}
 },300);
 
-/* ---------- badges everywhere an entry is shown ---------- */
+/* ---------- tag shown on every entry (stock, sold, returned, admin, shop view) ---------- */
 function typeBadge(e){
   var t=typeOf(e);
+  if(t==='used')return '<span class="badge mh-type-used">📱 Used</span>';
   if(t==='new')return '<span class="badge mh-type-new">🆕 New</span>';
-  if(t==='accessory')return '<span class="badge mh-type-acc">🎧 '+esc(e.accessoryCategory||e.brand||'Accessory')+'</span>';
-  return '';
+  if(t==='accessory')return '<span class="badge mh-type-acc">🎧 '+esc(catOf(e)||e.brand||'Accessory')+'</span>';
+  return '<span class="badge mh-type-oth">➕ '+esc(catOf(e)||e.brand||'Other')+'</span>';
 }
 var psb=window.pieceSpecBadges;
-if(typeof psb==='function')window.pieceSpecBadges=function(e){return typeBadge(e)+psb.apply(this,arguments);};
+if(typeof psb==='function')window.pieceSpecBadges=function(e){
+  /* Public marketplace rows get their tag from mhCardExtras, so skip them here (no duplicate). */
+  var tag=(e&&String(e.id||'').indexOf('public-')===0)?'':typeBadge(e);
+  return tag+psb.apply(this,arguments);
+};
 
 /* ---------- stock list: type filter ---------- */
 function counts(){
-  var c={all:0,used:0,'new':0,accessory:0};
+  var c={all:0,used:0,'new':0,accessory:0,other:0};
   (typeof inventory!=='undefined'?inventory:[]).forEach(function(e){if(e.sold||!(Number(e.quantity)>0))return;var q=Number(e.quantity)||0;c.all+=q;c[typeOf(e)]+=q;});return c;
 }
 function updateBar(){
@@ -17883,42 +17976,90 @@ function updateBar(){
   if(!bar){bar=document.createElement('div');bar.id='mhTypeBar';list.parentNode.insertBefore(bar,list);
     bar.addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;window.__mhTypeFilter=b.getAttribute('data-f');if(typeof renderList==='function')renderList();});}
   var c=counts();
-  bar.innerHTML=[['all','All types'],['used','📱 Used'],['new','🆕 New'],['accessory','🎧 Accessories']].map(function(p){
+  bar.innerHTML=[['all','All types']].concat(ORDER.map(function(k){return [k,SHORT[k]];})).map(function(p){
     return '<button type="button" data-f="'+p[0]+'" class="'+(window.__mhTypeFilter===p[0]?'on':'')+'">'+p[1]+' <small>'+c[p[0]]+'</small></button>';}).join('');
 }
 var rl=window.renderList;
 if(typeof rl==='function')window.renderList=function(){var r=rl.apply(this,arguments);try{updateBar();}catch(e){}return r;};
 
-/* ---------- analytics: breakdown by item type ---------- */
+/* ---------- analytics: type filter for the WHOLE analytics screen ---------- */
+function withTypeFilter(fn,ctx,args){
+  var t=window.__mhAnType;
+  if(!t||t==='all'||window.__mhAnBypass||typeof inventory==='undefined')return fn.apply(ctx,args);
+  var full=inventory;
+  try{inventory=full.filter(function(e){return typeOf(e)===t;});return fn.apply(ctx,args);}
+  finally{inventory=full;}
+}
+['analyticsPurchaseRecords','analyticsSaleRecords','analyticsCurrentStock'].forEach(function(n){
+  var f=window[n];if(typeof f!=='function')return;
+  window[n]=function(){return withTypeFilter(f,this,arguments);};
+});
+function ensureAnRow(){
+  var note=$('analyticsPeriodNote');if(!note)return;
+  var row=$('mhAnTypeRow');
+  if(!row){
+    row=document.createElement('div');row.id='mhAnTypeRow';
+    note.insertAdjacentElement('afterend',row);
+    row.addEventListener('click',function(e){
+      var b=e.target.closest('[data-at]');if(!b)return;
+      window.__mhAnType=b.getAttribute('data-at');
+      if(typeof renderAnalytics==='function')renderAnalytics();
+    });
+  }
+  row.innerHTML='<div class="mh-an-h">Item type ke hisab se analytics dekhein</div><div class="mh-an-chips">'+
+    [['all','All types']].concat(ORDER.map(function(k){return [k,SHORT[k]];})).map(function(p){
+      return '<button type="button" data-at="'+p[0]+'" class="'+(window.__mhAnType===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('')+'</div>'+
+    (window.__mhAnType!=='all'?'<div class="mh-an-note">Neeche ka poora analytics sirf <b>'+esc(SHORT[window.__mhAnType])+'</b> ka hai.</div>':'');
+}
 function breakdown(){
   var a=$('analyticsSnapshotGrid');if(!a||typeof inventory==='undefined')return;
-  var rows={used:{s:0,v:0,sold:0,p:0},'new':{s:0,v:0,sold:0,p:0},accessory:{s:0,v:0,sold:0,p:0}};
-  inventory.forEach(function(e){var r=rows[typeOf(e)];
-    if(!e.sold){var q=Number(e.quantity)||0;r.s+=q;r.v+=q*(Number(e.buy)||0);}
-    else if(typeof isReturnedSale==='function'&&!isReturnedSale(e)){r.sold+=Number(e.quantity)||1;var p=(typeof saleNetProfit==='function')?saleNetProfit(e):null;if(p!==null&&p!==undefined)r.p+=p;}
+  var rows={};ORDER.forEach(function(k){rows[k]={s:0,v:0,pu:0,sold:0,amt:0,p:0};});
+  inventory.forEach(function(e){
+    if(e.sold)return;if(typeof isReturnedSale==='function'&&isReturnedSale(e))return;
+    var r=rows[typeOf(e)],q=Math.max(0,Number(e.quantity)||0);r.s+=q;r.v+=q*(Number(e.buy)||0);
   });
+  var label='';
+  window.__mhAnBypass=true;
+  try{
+    var range=analyticsDateRange(analyticsMode);label=range.label||'';
+    var m=analyticsMetrics(range),tm={};
+    inventory.forEach(function(e){tm[String(e.id)]=typeOf(e);});
+    m.purchases.forEach(function(r){rows[tm[String(r.id)]||'used'].pu+=Number(r.qty)||0;});
+    m.sales.forEach(function(r){var k=rows[tm[String(r.id)]||'used'];k.sold+=Number(r.qty)||0;k.amt+=Number(r.amount)||0;k.p+=Number(r.profit)||0;});
+  }catch(e){console.warn('Type breakdown failed',e);}
+  finally{window.__mhAnBypass=false;}
   var card=$('mhTypeBreakdown');if(!card){card=document.createElement('div');card.id='mhTypeBreakdown';a.parentNode.insertBefore(card,a.nextSibling);}
-  card.innerHTML='<div class="mh-tb-h">Item type ke hisab se (poora waqt)</div><div class="mh-tb-grid mh-tb-head"><span>Type</span><span>Stock</span><span>Stock value</span><span>Sold</span><span>Net profit</span></div>'+
-    Object.keys(rows).map(function(k){var r=rows[k];return '<div class="mh-tb-grid"><span>'+TYPES[k]+'</span><span>'+fnum(r.s)+'</span><span>'+fnum(r.v)+'</span><span>'+fnum(r.sold)+'</span><span class="'+(r.p<0?'neg':'pos')+'">'+fnum(r.p)+'</span></div>';}).join('');
+  card.innerHTML='<div class="mh-tb-h">Item type ke hisab se</div><div class="mh-tb-sub">'+esc(label)+' · Stock abhi ka hai</div>'+
+    '<div class="mh-tb-scroll"><div class="mh-tb-grid mh-tb-head"><span>Type</span><span>Stock</span><span>Stock value</span><span>Bought</span><span>Sold</span><span>Sale amount</span><span>Profit</span></div>'+
+    ORDER.map(function(k){var r=rows[k];return '<div class="mh-tb-grid"><span>'+SHORT[k]+'</span><span>'+fnum(r.s)+'</span><span>'+fnum(r.v)+'</span><span>'+fnum(r.pu)+'</span><span>'+fnum(r.sold)+'</span><span>'+fnum(r.amt)+'</span><span class="'+(r.p<0?'neg':'pos')+'">'+fnum(r.p)+'</span></div>';}).join('')+'</div>'+
+    '<div class="mh-tb-sub">Profit = sale profit (phone/product expense ke baad). Shop ke general expenses isme shamil nahi.</div>';
 }
 var ra=window.renderAnalytics;
-if(typeof ra==='function')window.renderAnalytics=function(){var r=ra.apply(this,arguments);try{breakdown();}catch(e){}return r;};
+if(typeof ra==='function')window.renderAnalytics=function(){
+  var r;
+  try{ensureAnRow();}catch(e){}
+  r=withTypeFilter(ra,this,arguments);
+  try{breakdown();}catch(e){}
+  return r;
+};
 
-/* ---------- marketplace: type chips + badge ---------- */
+/* ---------- marketplace: type chips + tag on every card ---------- */
 var MT='';
 var mba=window.mhApplyFilters;
-window.mhApplyFilters=function(rows){rows=mba?mba(rows):rows;return MT?rows.filter(function(x){return (x.itemType||'used')===MT;}):rows;};
+window.mhApplyFilters=function(rows){rows=mba?mba(rows):rows;return MT?rows.filter(function(x){return typeOf(x)===MT;}):rows;};
 var mce=window.mhCardExtras;
 window.mhCardExtras=function(x){
-  var h=mce?mce(x):'',b='';
-  if(x.itemType==='new')b='<span class="mh-neg" style="background:#e6f6ec;color:#16703a">🆕 New</span>';
-  else if(x.itemType==='accessory')b='<span class="mh-neg" style="background:#eaf0ff;color:#2a4ea3">🎧 '+esc(x.category||'Accessory')+'</span>';
-  return (b?'<div class="mh-badges">'+b+'</div>':'')+h;
+  var h=mce?mce(x):'',t=typeOf(x),b='';
+  if(t==='used')b='<span class="mh-neg mh-tag-used">📱 Used</span>';
+  else if(t==='new')b='<span class="mh-neg mh-tag-new">🆕 New</span>';
+  else if(t==='accessory')b='<span class="mh-neg mh-tag-acc">🎧 '+esc(catOf(x)||'Accessory')+'</span>';
+  else b='<span class="mh-neg mh-tag-oth">➕ '+esc(catOf(x)||'Other')+'</span>';
+  return '<div class="mh-badges">'+b+'</div>'+h;
 };
 function ensureMarketRow(){
   var base=$('mhFilters');if(!base||$('mhTypeRow'))return;
   var row=document.createElement('div');row.id='mhTypeRow';
-  row.innerHTML=[['','All'],['used','📱 Used'],['new','🆕 New'],['accessory','🎧 Accessories']].map(function(p){return '<button type="button" data-m="'+p[0]+'" class="'+(MT===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('');
+  row.innerHTML=[['','All']].concat(ORDER.map(function(k){return [k,SHORT[k]];})).map(function(p){return '<button type="button" data-m="'+p[0]+'" class="'+(MT===p[0]?'on':'')+'">'+p[1]+'</button>';}).join('');
   var anchor=$('mhLoc')||base.firstChild;base.insertBefore(row,anchor&&anchor.nextSibling?anchor.nextSibling:null);
   row.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;MT=b.getAttribute('data-m');
     row.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')===MT);});
@@ -17926,6 +18067,7 @@ function ensureMarketRow(){
 }
 setInterval(ensureMarketRow,1200);
 })();
+
 </script>
 </body>
 </html>
