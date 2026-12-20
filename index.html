@@ -19623,6 +19623,8 @@ function saveRepairForm(){
   closeOverlay();
   whenStackClear('mhRepairEditOverlay', function(){
     renderRepairList();
+    var lo = $('mhRepairOverlay');
+    if(lo && lo.classList.contains('hidden')) openRepairList();
     toast('\u2713 Repair job save ho gayi.');
     if(wasNew || nowDelivered){
       setTimeout(function(){
@@ -19644,28 +19646,51 @@ function deleteRepairFromForm(){
   whenStackClear('mhRepairEditOverlay', function(){ renderRepairList(); toast('Job delete ho gayi.'); });
 }
 
-/* ======================= Menu + init ======================= */
-function injectMenu(){
-  var anchor = $('btnUdhar');
-  if(!anchor || $('btnRepairing')) return;
-  var b = document.createElement('button');
-  b.className = 'menu-item';
-  b.id = 'btnRepairing';
-  b.type = 'button';
-  b.innerHTML = '<span class="menu-item-icon">\ud83d\udee0\ufe0f</span><span class="menu-item-text">Repairing</span>';
-  anchor.parentNode.insertBefore(b, anchor.nextSibling);
-  b.addEventListener('click', function(){
-    var menu = $('menuDropdown');
-    if(menu) menu.classList.add('hidden');
-    try{ syncMenuOpenState(); }catch(e){}
-    guard(openRepairList);
-  });
+/* ======================= Entry-sheet + list integration (no menu item) ======================= */
+function ensureEntryButtons(){
+  var row = document.querySelector('#mhItemType .mh-it-row');
+  if(row && !row.querySelector('[data-rs]')){
+    var b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('data-rs', '1');
+    b.textContent = '\ud83d\udee0\ufe0f Repairing Service';
+    row.appendChild(b);
+  }
+  var bar = $('mhTypeBar');
+  if(bar){
+    var n = 0;
+    try{ n = readJobs().filter(function(j){ return j.status === 'received' || j.status === 'repairing' || j.status === 'ready'; }).length; }catch(e){}
+    var rb = bar.querySelector('[data-repairs]');
+    if(!rb){
+      rb = document.createElement('button');
+      rb.type = 'button'; rb.setAttribute('data-repairs', '1');
+      bar.appendChild(rb);
+    }
+    var html = '\ud83d\udee0\ufe0f Repairs <small>' + n + '</small>';
+    if(rb.innerHTML !== html) rb.innerHTML = html;
+  }
 }
+document.addEventListener('click', function(ev){
+  var t = ev.target && ev.target.closest ? ev.target : null;
+  if(!t) return;
+  var rs = t.closest('[data-rs]');
+  if(rs){
+    ev.preventDefault();
+    if(isReadOnlyView()){ toast('Admin shop view mein repairing available nahi.'); return; }
+    var top = '';
+    try{ top = overlayHistoryStack[overlayHistoryStack.length - 1]; }catch(e){}
+    if(top === 'overlay'){ closeOverlay(); whenStackClear('overlay', function(){ guard(function(){ openRepairEdit(''); }); }); }
+    else guard(function(){ openRepairEdit(''); });
+    return;
+  }
+  if(t.closest('[data-repairs]')){ ev.preventDefault(); guard(openRepairList); }
+});
+
+/* ======================= init ======================= */
 function init(){
   try{ ensureBillUi(); }catch(e){ console.warn('bill ui', e); }
   try{ ensureRepairUi(); }catch(e){ console.warn('repair ui', e); }
   try{ injectSellWarranty(); hookOpenSell(); }catch(e){ console.warn('sell hook', e); }
-  try{ injectMenu(); }catch(e){ console.warn('menu', e); }
+  setInterval(function(){ try{ ensureEntryButtons(); }catch(e){} }, 600);
   setInterval(function(){ try{ ensureListener(); }catch(e){} }, 4000);
   window.addEventListener('online', function(){ scheduleCloudPush(); });
 }
