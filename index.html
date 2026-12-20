@@ -18245,10 +18245,12 @@ function warrantyLabel(value, unit){
 
 /* ---------- bill preferences (per shop, stored on this device) ---------- */
 var PREF_KEY = 'mobileLedger_billPrefs_v1';
-var DEFAULT_TERMS = 'Check warranty sirf software/hardware fault par hai. Pani lagne, jalne, tootne, phone khulne ya kisi aur jagah se repair hone par warranty khatam. Bill saath laana zaroori hai.';
+var OLD_DEFAULT_TERMS = 'Check warranty sirf software/hardware fault par hai. Pani lagne, jalne, tootne, phone khulne ya kisi aur jagah se repair hone par warranty khatam. Bill saath laana zaroori hai.';
+var DEFAULT_TERMS = OLD_DEFAULT_TERMS + ' Note: Touch, Panel, Camera, Battery aur dead phone par No Warranty.';
 function getPrefs(){
   var p = {};
   try{ p = JSON.parse(localStorage.getItem(storageKey(PREF_KEY)) || '{}') || {}; }catch(e){ p = {}; }
+  if(p.terms === OLD_DEFAULT_TERMS) delete p.terms;
   return Object.assign({
     warrantyValue: 3, warrantyUnit: 'day',
     repairWarrantyValue: 7, repairWarrantyUnit: 'day',
@@ -18455,14 +18457,15 @@ function billText(m){
 function layoutBill(c, m, W, draw){
   var P = 36, y = P, innerW = W - P*2;
   var FONT = '"Segoe UI",Roboto,"Noto Sans","Noto Nastaliq Urdu",Arial,sans-serif';
-  c.textBaseline = 'top';
-  function font(sz, bold){ c.font = (bold ? '700 ' : '400 ') + sz + 'px ' + FONT; }
+  c.textBaseline = 'alphabetic';
+  var curSz = 20;
+  function font(sz, bold){ curSz = sz; c.font = (bold ? '700 ' : '400 ') + sz + 'px ' + FONT; }
   function put(t, x, yy, o){
     if(!draw) return;
     o = o || {};
     c.fillStyle = o.color || '#111827';
     c.textAlign = o.align || 'left';
-    c.fillText(t, x, yy);
+    c.fillText(t, x, yy + Math.round(curSz * 1.0));
   }
   function wrap(t, maxW){
     var words = String(t == null ? '' : t).split(/\s+/).filter(Boolean), lines = [], cur = '';
@@ -18483,6 +18486,7 @@ function layoutBill(c, m, W, draw){
     });
   }
   function rule(color){
+    y += 6;
     if(draw){ c.fillStyle = color || '#d1d5db'; c.fillRect(P, y, innerW, 2); }
     y += 12;
   }
