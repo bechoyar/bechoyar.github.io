@@ -12991,7 +12991,7 @@ function resolveUserRoleAndShop(user){
     // Preserve the account's stored role and access state. Only legacy accounts
     // without a user document are initialized as active shopkeeper accounts.
     userRole=d.role||'shop';
-    userShopId=userRole==='user'?null:(d.shopId||user.uid);
+    userShopId=userRole==='user'?null:(window.mhResolveShopId?window.mhResolveShopId(d,user.uid,user.uid):(d.shopId||user.uid));
     userAccessStatus=d.accessStatus||'active';
     userAccessReason=d.accessReason||'';
     userPersonalName=d.displayName||user.displayName||'';
@@ -13007,7 +13007,7 @@ function resolveUserRoleAndShop(user){
   }).catch(function(err){
     console.error('Could not resolve user role', err);
     if(admin){ userRole='admin'; userShopId=user.uid; userAccessStatus='active'; try{localStorage.setItem('mobileLedger_lastAdminSession','1');}catch(e){} }
-    else { userRole='shop'; userShopId=user.uid; /* Do not locally override a stored suspension if Firestore is unavailable. */ }
+    else { userRole='shop'; try{ userShopId=localStorage.getItem('mh_selShop_'+user.uid)||user.uid; }catch(e){ userShopId=user.uid; } /* Do not locally override a stored suspension if Firestore is unavailable. */ }
   }).then(function(){ return Promise.resolve(); });
 }
 function fillTemplate(text, data){
@@ -13115,7 +13115,8 @@ async function loadAdminShops(){
     const ownersByShop={};
     usersSnap.forEach(function(doc){const u=doc.data()||{}; if(u.shopId && u.role!=='admin' && !ownersByShop[u.shopId]) ownersByShop[u.shopId]=u;});
     shopsSnap.forEach(function(doc){
-      const data=doc.data()||{}, owner=ownersByShop[doc.id]||{};
+      if(String(doc.id).indexOf('__repairs')!==-1) return;
+      const data=doc.data()||{}, owner=ownersByShop[doc.id]||ownersByShop[String(doc.id).split('_')[0]]||{};
       adminShopCache[doc.id]={shopName:(data.shopProfile&&data.shopProfile.shopName)||owner.shopName||doc.id,ownerEmail:owner.email||'',data:data};
       adminShopCache[doc.id].summary=adminShopSummary(data);
     });
@@ -13706,7 +13707,7 @@ function subscribeUserNotifications(){
     const prevStatus=userAccessStatus;
     const prevRole=userRole;
     userRole=d.role||userRole;
-    userShopId=userRole==='user'?null:(d.shopId||fbUser.uid);
+    userShopId=userRole==='user'?null:(window.mhResolveShopId?window.mhResolveShopId(d,fbUser.uid,fbUser.uid):(d.shopId||fbUser.uid));
     userAccessStatus=d.accessStatus||'active';
     userAccessReason=d.accessReason||'';
     userPersonalName=d.displayName||userPersonalName||fbUser.displayName||'';
@@ -13733,7 +13734,7 @@ function refreshAccessState(){
     if(!snap.exists) return;
     const d=snap.data()||{};
     userRole=d.role||userRole;
-    userShopId=userRole==='user'?null:(d.shopId||userShopId||fbUser.uid);
+    userShopId=userRole==='user'?null:(window.mhResolveShopId?window.mhResolveShopId(d,fbUser.uid,userShopId||fbUser.uid):(d.shopId||userShopId||fbUser.uid));
     userAccessStatus=d.accessStatus||'active';
     userAccessReason=d.accessReason||'';
     userPersonalName=d.displayName||userPersonalName||fbUser.displayName||'';
@@ -14642,13 +14643,13 @@ document.getElementById('btnCompleteShopSetup').onclick=async function(){
   if(rentType==='rented'&&(!document.getElementById('setup-rent-day').value||Number(document.getElementById('setup-rent-day').value)<1||Number(document.getElementById('setup-rent-day').value)>31)){err.textContent='Rent date 1 se 31 ke darmiyan likhein.';err.style.display='block';document.getElementById('setup-rent-day').focus();return;}
   shopProfile=Object.assign({},shopProfile,{shopName:shopName,ownerName:ownerName,shopPhone:shopPhone,shopAddress:shopAddress,shopCity:shopCity,rentType:rentType,monthlyRent:rentType==='rented'?monthlyRent:0,rentDueDay:rentDueDay,rentReminderEnabled:shopProfile.rentReminderEnabled!==false,rentPaidMonths:Array.isArray(shopProfile.rentPaidMonths)?shopProfile.rentPaidMonths:[]});
   try{ localStorage.setItem(shopStorageKey(LS_SHOP_PROFILE_KEY), JSON.stringify(shopProfile)); }catch(e){}
-  if(fbDb && fbUser && userRole!=='admin'){
+  if(fbDb && fbUser && userRole!=='admin' && (!userShopId || userShopId===fbUser.uid)){
     userAccessStatus='active'; userAccessReason='';
     await fbDb.collection('users').doc(fbUser.uid).set({role:'shop',shopId:fbUser.uid,shopName:shopName,ownerName:ownerName,shopPhone:shopPhone,shopAddress:shopAddress,shopCity:shopCity,rentType:rentType,monthlyRent:rentType==='rented'?monthlyRent:0,rentDueDay:rentDueDay,accessStatus:'active',accessReason:'',email:fbUser.email||null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
   if(accessStatusAllowsUse()){
     schedulePush();
-    if(!cloudUnsub) startCloudSync(fbUser.uid);
+    if(!cloudUnsub) startCloudSync(userShopId||fbUser.uid);
     subscribeUserNotifications();
   }
   updateAccountUI();
@@ -19701,6 +19702,249 @@ window.__mhBR = { addWarranty: addWarranty, calcJob: calcJob, readJobs: readJobs
 
 })();
 
+</script>
+<style id="mh-multishop-css">
+.mhs-sheet{max-height:90vh}
+.mhs-card{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.mhs-card.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.mhs-info{display:flex;flex-direction:column;min-width:0}.mhs-info span{font-size:12px;color:var(--text-dim)}
+.mhs-badge{font-size:12px;font-weight:800;color:var(--pta,#16a34a);white-space:nowrap}
+.mhs-open{padding:9px 16px;border-radius:9px;border:none;background:var(--accent);color:var(--accent-text);font-weight:700}
+.mhs-add{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:none}
+.mhs-form{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px}
+</style>
+<script id="mh-multishop-v1">
+/* ==========================================================================
+ * Mobile Hisab — Multiple shops / branches under one Gmail (v1)
+ * Main shop id = uid (unchanged). Extra shops = uid + "_s2", "_s3" ...
+ * Each shop keeps its own local namespace and its own cloud document, so no
+ * data is ever mixed. Access approval is inherited from the owner account.
+ * ========================================================================== */
+(function(){
+'use strict';
+if(window.__mhMultiShopLoaded) return;
+window.__mhMultiShopLoaded = true;
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(m){ try{ showToast(m); }catch(e){ try{ alert(m); }catch(_e){} } }
+var MAX_SHOPS = 10;
+var ownerDoc = null, ownerUid = '', unsubOwner = null, chooserShown = false;
+
+function selKey(uid){ return 'mh_selShop_' + uid; }
+function validShopIds(d, uid){
+  var ids = [d && d.shopId ? d.shopId : uid];
+  ((d && d.shops) || []).forEach(function(s){ if(s && s.id) ids.push(String(s.id)); });
+  return ids;
+}
+/* Used by the sign-in code to decide which shop this device opens. */
+window.mhResolveShopId = function(d, uid, fallback){
+  d = d || {};
+  var base = d.shopId || fallback || uid;
+  if(d.role === 'admin' || d.role === 'user') return base;
+  var sel = '';
+  try{ sel = localStorage.getItem(selKey(uid)) || ''; }catch(e){}
+  if(sel && sel !== base && validShopIds(d, uid).indexOf(sel) !== -1) return sel;
+  return base;
+};
+
+function currentUid(){ try{ return fbUser && fbUser.uid ? fbUser.uid : ''; }catch(e){ return ''; } }
+function isShopOwner(){
+  try{ return !!(fbUser && fbDb && userRole === 'shop' && !window.__MH_DEMO_MODE); }catch(e){ return false; }
+}
+function shopList(){
+  var uid = ownerUid, d = ownerDoc || {};
+  var primary = d.shopId || uid;
+  var list = [{ id: primary, name: d.shopName || '', city: d.shopCity || '', primary: true }];
+  (d.shops || []).forEach(function(s){ if(s && s.id) list.push({ id: String(s.id), name: s.name || '', city: s.city || '', primary: false }); });
+  /* the running shop always shows its latest local profile name */
+  try{
+    var cur = list.filter(function(x){ return x.id === userShopId; })[0];
+    if(cur && shopProfile && shopProfile.shopName){ cur.name = shopProfile.shopName; if(shopProfile.shopCity) cur.city = shopProfile.shopCity; }
+  }catch(e){}
+  return list;
+}
+
+/* ---------- owner document listener ---------- */
+function ensureOwnerListener(){
+  var uid = isShopOwner() ? currentUid() : '';
+  if(uid === ownerUid) return;
+  if(unsubOwner){ try{ unsubOwner(); }catch(e){} unsubOwner = null; }
+  ownerUid = uid; ownerDoc = null; chooserShown = false;
+  updateMenuItem();
+  if(!uid) return;
+  try{
+    unsubOwner = fbDb.collection('users').doc(uid).onSnapshot(function(snap){
+      ownerDoc = snap.exists ? (snap.data() || {}) : {};
+      updateMenuItem();
+      renderShops();
+      maybeShowChooser();
+    }, function(err){ console.warn('Owner doc listener', err); });
+  }catch(e){ console.warn(e); }
+}
+
+/* ---------- UI ---------- */
+function ensureUi(){
+  if($('mhShopsOverlay')) return;
+  var ov = document.createElement('div');
+  ov.className = 'overlay hidden';
+  ov.id = 'mhShopsOverlay';
+  ov.innerHTML =
+    '<div class="sheet mhs-sheet">' +
+      '<button type="button" class="safe-page-close" id="mhShopsClose" aria-label="Close" title="Close">\u00d7</button>' +
+      '<div class="sheet-handle"></div>' +
+      '<h2 id="mhShopsTitle">\ud83c\udfea My Shops</h2>' +
+      '<div class="settings-note" id="mhShopsEmail" style="margin-bottom:10px;"></div>' +
+      '<div id="mhShopsList"></div>' +
+      '<button type="button" class="btn-save mhs-add" id="mhShopsAddBtn">+ Nayi shop / branch banayein</button>' +
+      '<div class="mhs-form hidden" id="mhShopsForm">' +
+        '<div class="field"><label>Shop / branch ka naam <span class="mhr-req">*</span></label><input id="mhs-name" maxlength="60" placeholder="e.g. Z Mobile \u2014 Branch 2" autocomplete="off"></div>' +
+        '<div class="field"><label>City</label><input id="mhs-city" maxlength="40" placeholder="City" autocomplete="off"></div>' +
+        '<div class="settings-note">Nayi shop ka stock, sales, repairs aur hisab bilkul alag rahega. Switch karne ke baad shop ki baaqi details poochi ja sakti hain.</div>' +
+        '<div class="sheet-actions"><button type="button" class="btn-cancel" id="mhs-cancel">Cancel</button><button type="button" class="btn-save" id="mhs-create">Create shop</button></div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(ov);
+  $('mhShopsClose').onclick = function(){ try{ requestOverlayClose(); }catch(e){} };
+  ov.addEventListener('click', function(ev){ if(ev.target === ov){ try{ requestOverlayClose(); }catch(e){} } });
+  $('mhShopsAddBtn').onclick = function(){
+    if((ownerDoc && (ownerDoc.shops || []).length + 1 >= MAX_SHOPS)){ toast('Ek Gmail par zyada se zyada ' + MAX_SHOPS + ' shops ban sakti hain.'); return; }
+    $('mhShopsForm').classList.remove('hidden');
+    $('mhShopsAddBtn').classList.add('hidden');
+    $('mhs-name').focus();
+  };
+  $('mhs-cancel').onclick = function(){ $('mhShopsForm').classList.add('hidden'); $('mhShopsAddBtn').classList.remove('hidden'); };
+  $('mhs-create').onclick = function(){ createShop().catch(function(e){ console.error(e); toast('Shop nahi ban saki: ' + (e && e.message ? e.message : 'internet check karein')); resetCreateBtn(); }); };
+  $('mhShopsList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-switch]');
+    if(b) switchShop(b.getAttribute('data-switch'));
+  });
+}
+function resetCreateBtn(){ var b = $('mhs-create'); if(b){ b.disabled = false; b.textContent = 'Create shop'; } }
+function renderShops(){
+  var host = $('mhShopsList');
+  if(!host) return;
+  var list = shopList(), cur = '';
+  try{ cur = String(userShopId); }catch(e){}
+  try{ $('mhShopsEmail').textContent = 'Gmail: ' + (fbUser && fbUser.email ? fbUser.email : '') + ' \u00b7 ' + list.length + (list.length === 1 ? ' shop' : ' shops'); }catch(e){}
+  host.innerHTML = list.map(function(s){
+    var isCur = s.id === cur;
+    return '<div class="mhs-card' + (isCur ? ' cur' : '') + '">' +
+      '<div class="mhs-info"><b dir="auto">' + esc(s.name || (s.primary ? 'Main shop' : 'New shop')) + '</b>' +
+      '<span>' + esc([s.primary ? 'Main shop' : 'Branch', s.city].filter(Boolean).join(' \u00b7 ')) + '</span></div>' +
+      (isCur ? '<span class="mhs-badge">\u2713 Open hai</span>' : '<button type="button" class="mhs-open" data-switch="' + esc(s.id) + '">Open</button>') +
+      '</div>';
+  }).join('');
+}
+function openShops(chooser){
+  ensureUi();
+  $('mhShopsTitle').textContent = chooser ? '\ud83c\udfea Kaun si shop kholni hai?' : '\ud83c\udfea My Shops';
+  $('mhShopsForm').classList.add('hidden');
+  $('mhShopsAddBtn').classList.remove('hidden');
+  renderShops();
+  $('mhShopsOverlay').classList.remove('hidden');
+  try{ pushOverlayHistory('mhShopsOverlay'); }catch(e){}
+}
+function updateMenuItem(){
+  var anchor = $('btnUdhar');
+  var show = !!ownerUid;
+  var b = $('btnMyShops');
+  if(!anchor){ return; }
+  if(!b){
+    if(!show) return;
+    b = document.createElement('button');
+    b.className = 'menu-item'; b.id = 'btnMyShops'; b.type = 'button';
+    b.innerHTML = '<span class="menu-item-icon">\ud83c\udfea</span><span class="menu-item-text">My Shops</span>';
+    anchor.parentNode.insertBefore(b, anchor);
+    b.addEventListener('click', function(){
+      var menu = $('menuDropdown'); if(menu) menu.classList.add('hidden');
+      try{ syncMenuOpenState(); }catch(e){}
+      openShops(false);
+    });
+  }
+  b.style.display = show ? '' : 'none';
+}
+
+/* ---------- actions ---------- */
+function switchShop(id){
+  var uid = ownerUid;
+  if(!uid || !id) return;
+  if(String(id) === String(userShopId)){ try{ requestOverlayClose(); }catch(e){} return; }
+  toast('Shop badal rahi hai\u2026');
+  try{
+    localStorage.setItem(selKey(uid), String(id));
+    if(typeof LS_ACTIVE_SHOP_STORAGE_KEY !== 'undefined') localStorage.setItem(LS_ACTIVE_SHOP_STORAGE_KEY, String(id));
+    sessionStorage.setItem('mh_shop_chosen_' + uid, '1');
+  }catch(e){}
+  /* local data is stored per shop, so nothing is lost; give pending cloud writes a moment, then reload clean */
+  setTimeout(function(){ location.reload(); }, 900);
+}
+function nextShopId(){
+  var n = 1;
+  ((ownerDoc && ownerDoc.shops) || []).forEach(function(s){
+    var m = String(s && s.id || '').match(/_s(\d+)$/);
+    if(m) n = Math.max(n, Number(m[1]));
+  });
+  return ownerUid + '_s' + (n + 1);
+}
+function createShop(){
+  var name = $('mhs-name').value.trim(), city = $('mhs-city').value.trim();
+  if(!name){ alert('Shop / branch ka naam likhein.'); $('mhs-name').focus(); return Promise.resolve(); }
+  if(!isShopOwner() || !ownerUid){ toast('Pehle login karein.'); return Promise.resolve(); }
+  if(!navigator.onLine){ toast('Nayi shop banane ke liye internet zaroori hai.'); return Promise.resolve(); }
+  var list = shopList();
+  if(list.length >= MAX_SHOPS){ toast('Ek Gmail par zyada se zyada ' + MAX_SHOPS + ' shops ban sakti hain.'); return Promise.resolve(); }
+  var btn = $('mhs-create'); btn.disabled = true; btn.textContent = 'Creating\u2026';
+  var id = nextShopId();
+  var entry = { id: id, name: name, city: city, createdAt: Date.now() };
+  return fbDb.collection('users').doc(ownerUid).set({
+    shops: firebase.firestore.FieldValue.arrayUnion(entry),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).then(function(){
+    /* pre-fill the new shop's own profile so the setup form only asks what is missing */
+    try{
+      var cur = (typeof shopProfile !== 'undefined' && shopProfile) || {};
+      var prof = { shopName: name, shopCity: city, ownerName: cur.ownerName || '', shopPhone: cur.shopPhone || '' };
+      localStorage.setItem(shopScopedStorageKeyForId(LS_SHOP_PROFILE_KEY, id), JSON.stringify(prof));
+    }catch(e){ console.warn(e); }
+    toast('\u2713 Shop ban gayi \u2014 ab wo khul rahi hai.');
+    switchShop(id);
+  });
+}
+
+/* Keep the stored branch name in step with that branch's own profile. */
+function syncBranchName(){
+  try{
+    if(!ownerUid || !ownerDoc || !userShopId || userShopId === (ownerDoc.shopId || ownerUid)) return;
+    var nm = shopProfile && shopProfile.shopName ? String(shopProfile.shopName).trim() : '';
+    var city = shopProfile && shopProfile.shopCity ? String(shopProfile.shopCity).trim() : '';
+    if(!nm) return;
+    var shops = (ownerDoc.shops || []).map(function(s){ return Object.assign({}, s); });
+    var me = shops.filter(function(s){ return s.id === userShopId; })[0];
+    if(!me || (me.name === nm && (me.city || '') === city)) return;
+    me.name = nm; me.city = city;
+    fbDb.collection('users').doc(ownerUid).set({ shops: shops, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .catch(function(e){ console.warn('Branch name sync failed', e); });
+  }catch(e){}
+}
+function maybeShowChooser(){
+  if(chooserShown || !ownerUid || !ownerDoc) return;
+  if(shopList().length < 2) return;
+  var key = 'mh_shop_chosen_' + ownerUid;
+  try{ if(sessionStorage.getItem(key)) { chooserShown = true; return; } }catch(e){}
+  var gate = document.querySelector('.app');
+  if(!gate || gate.style.visibility === 'hidden') return;
+  chooserShown = true;
+  try{ sessionStorage.setItem(key, '1'); }catch(e){}
+  openShops(true);
+}
+
+setInterval(function(){
+  try{ ensureOwnerListener(); updateMenuItem(); syncBranchName(); if(ownerUid && ownerDoc && !chooserShown) maybeShowChooser(); }catch(e){}
+}, 2500);
+document.addEventListener('DOMContentLoaded', function(){ try{ ensureUi(); }catch(e){} });
+if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
+})();
 </script>
 </body>
 </html>
