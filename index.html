@@ -20043,7 +20043,8 @@ function billLeft(b){
 }
 function trDate(v){ return v ? formatDateDisplay(dateOnly(v)) : '\u2014'; }
 function trContacts(){
-  return buildContactsList().map(function(c){ return { id: contactKey(c.name === '(Naam nahi diya)' ? '' : c.name, c.number), name: c.name, number: c.number }; });
+  return buildContactsList().map(function(c){ var last = (c.transactions || []).map(function(t){ return String(t.date || ''); }).sort().pop() || '';
+    return { id: contactKey(c.name === '(Naam nahi diya)' ? '' : c.name, c.number), name: c.name, number: c.number, last: last }; });
 }
 /* tab rows: {id, bucket, title, lines, amount, hay} */
 function trRows(tab){
@@ -20055,17 +20056,17 @@ function trRows(tab){
       'Khareed: ' + (e.buyDateUnknown ? 'Unknown' : trDate(e.buyDate)) + (e.sold ? ' \u00b7 Sale: ' + trDate(e.saleDate) : ''),
       join([e.sellerName || e.sellerNumber ? 'Seller: ' + join([e.sellerName, e.sellerNumber]) : '', e.sold && (e.customer || e.customerNumber) ? 'Customer: ' + join([e.customer, e.customerNumber]) : ''])
     ];
-    return { id: e.id, bucket: 'items', title: ((e.brand || '') + ' ' + (e.model || '')).trim() || 'Item', lines: lines, amount: e.sold ? (trNum(e.sell) ? 'Sale ' + trMoney(e.sell) : '') : (trNum(e.buy) ? 'Buy ' + trMoney(e.buy) : '') };
+    return { id: e.id, bucket: 'items', date: e.sold ? [e.saleDate, e.saleTime] : [e.buyDateUnknown ? '' : (e.buyDate || e.availableDate), e.buyTime], title: ((e.brand || '') + ' ' + (e.model || '')).trim() || 'Item', lines: lines, amount: e.sold ? (trNum(e.sell) ? 'Sale ' + trMoney(e.sell) : '') : (trNum(e.buy) ? 'Buy ' + trMoney(e.buy) : '') };
   }
   var rows = [];
   if(tab === 'items') rows = stockItems().map(mobile);
   else if(tab === 'sold') rows = soldItems().map(mobile);
-  else if(tab === 'exp') rows = transferableExpenses().map(function(x){ return { id: x.id, bucket: 'exp', title: x.category || 'Expense', lines: [trDate(x.date), x.notes], amount: trMoney(x.amount) }; });
+  else if(tab === 'exp') rows = transferableExpenses().map(function(x){ return { id: x.id, bucket: 'exp', date: [x.date, x.time], title: x.category || 'Expense', lines: [trDate(x.date), x.notes], amount: trMoney(x.amount) }; });
   else if(tab === 'dues'){
     rows = (manualDues || []).filter(function(b){ return b && !b.deleted && billLeft(b) > 0; }).map(function(b){
-      return { id: b.id, bucket: 'dues', title: b.personName || 'Pending', lines: [b.direction === 'payable' ? 'Deni hai' : 'Leni hai', join([b.phone, b.reason]), 'Date: ' + trDate(b.date) + (b.dueDate ? ' \u00b7 Due: ' + trDate(b.dueDate) : '')], amount: trMoney(billLeft(b)) };
+      return { id: b.id, bucket: 'dues', date: [b.date], title: b.personName || 'Pending', lines: [b.direction === 'payable' ? 'Deni hai' : 'Leni hai', join([b.phone, b.reason]), 'Date: ' + trDate(b.date) + (b.dueDate ? ' \u00b7 Due: ' + trDate(b.dueDate) : '')], amount: trMoney(billLeft(b)) };
     }).concat(soldItems().filter(function(e){ return saleDue(e) > 0; }).map(function(e){ var r = mobile(e); r.lines.unshift('Sale ki baqi raqam (mobile record saath jayega)'); r.amount = 'Baqi ' + trMoney(saleDue(e)); return r; }));
-  } else rows = trContacts().map(function(c){ return { id: c.id, bucket: 'con', title: c.name, lines: [c.number], amount: '' }; });
+  } else rows = trContacts().map(function(c){ return { id: c.id, bucket: 'con', date: [c.last], title: c.name, lines: [c.number], amount: '' }; });
   rows.forEach(function(r){ r.hay = [r.title, r.amount].concat(r.lines).join(' ').toLowerCase(); });
   return rows;
 }
@@ -20089,6 +20090,7 @@ function ensureTransferUi(){
         '<div class="field"><label>Tareeqa</label><select id="mhTrMode"><option value="move">Move (yahan se hata do)</option><option value="copy">Copy (yahan bhi rahe)</option></select></div>' +
       '</div>' +
       '<div class="chip-row" id="mhTrTabs"></div>' +
+      '<div class="field" style="margin:8px 0;"><select id="mhTrSort" aria-label="Sort"><option value="new">Latest pehle (new to old)</option><option value="old">Purane pehle (old to new)</option></select></div>' +
       '<div class="field" style="margin:8px 0;"><input id="mhTrSearch" type="search" placeholder="Search\u2026" autocomplete="off"></div>' +
       '<button type="button" class="btn-cancel mhs-small" id="mhTrAll" style="margin:0 0 8px;">Select all</button>' +
       '<div id="mhTrList"></div>' +
@@ -20101,6 +20103,7 @@ function ensureTransferUi(){
     var b = ev.target.closest('[data-trtab]');
     if(b){ trState.tab = b.getAttribute('data-trtab'); renderTransfer(); }
   });
+  $('mhTrSort').addEventListener('change', renderTransferList);
   $('mhTrSearch').addEventListener('input', function(){ trState.search = this.value.trim().toLowerCase(); renderTransferList(); });
   $('mhTrList').addEventListener('change', function(ev){
     var c = ev.target.closest('[data-trid]');
@@ -20117,7 +20120,13 @@ function ensureTransferUi(){
 }
 function visibleRows(){
   var q = trState.search;
-  return trRows(trState.tab).filter(function(r){ return !q || r.hay.indexOf(q) !== -1; });
+  var dir = $('mhTrSort').value === 'old' ? 1 : -1;
+  var key = function(r){ var d = String(r.date[0] || ''); return d ? d.slice(0, 10) + ' ' + (r.date[1] || d.slice(11)) : ''; };
+  return trRows(trState.tab).filter(function(r){ return !q || r.hay.indexOf(q) !== -1; }).sort(function(a, b){
+    var x = key(a), y = key(b);
+    if(!x || !y) return x ? -1 : (y ? 1 : 0); /* bina tareekh wale aakhir mein */
+    return x.localeCompare(y) * dir;
+  });
 }
 function renderTransferList(){
   var rows = visibleRows(), host = $('mhTrList');
@@ -20151,6 +20160,7 @@ function openTransfer(){
   $('mhTrFrom').textContent = 'Source shop: ' + cur;
   $('mhTrTarget').innerHTML = others.map(function(s){ return '<option value="' + esc(s.id) + '">' + esc((s.name || 'Shop') + (s.city ? ' \u00b7 ' + s.city : '')) + '</option>'; }).join('');
   $('mhTrMode').value = 'move';
+  $('mhTrSort').value = 'new';
   renderTransferList();
   $('mhTransferOverlay').classList.remove('hidden');
   try{ pushOverlayHistory('mhTransferOverlay'); }catch(e){}
