@@ -13471,7 +13471,7 @@ function updateMenuProfileUI(){
   const shop=String(shopProfile.shopName||'').trim();
   const address=[shopProfile.shopAddress,shopProfile.shopCity].map(v=>String(v||'').trim()).filter(Boolean).join(', ');
   nameEl.textContent = owner || shop || 'Z Mobile';
-  phoneEl.textContent = [shop,address].filter(Boolean).join('\n') || 'Mobile Hisab';
+  phoneEl.textContent = [shop,address].filter(Boolean).join(', ') || 'Mobile Hisab';
 }
 
 function updateAdminOnlySettingsUI(){
@@ -19721,7 +19721,8 @@ window.__mhBR = { addWarranty: addWarranty, calcJob: calcJob, readJobs: readJobs
 .mhs-open{padding:9px 16px;border-radius:9px;border:none;background:var(--accent);color:var(--accent-text);font-weight:700}
 .mhs-add{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:none}
 #mhShopsOverlay .hidden{display:none!important}
-#menuOwnerPhone{white-space:pre-line!important;overflow-wrap:anywhere}
+#menuOwnerPhone{white-space:normal!important;overflow-wrap:anywhere}
+.mhtr-bar{flex-wrap:wrap}
 .mhs-del{background:transparent;border:1px solid #d9534f;color:#d9534f;border-radius:8px;padding:7px 10px}
 .mhs-form{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px}
 .mhs-exists{margin-top:12px;background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:12px;display:none}
@@ -20136,14 +20137,14 @@ function ensureTransferUi(){
       '<div class="settings-note" id="mhTrFrom" style="margin-bottom:8px;"></div>' +
       '<div class="two-col">' +
         '<div class="field"><label>Kis shop mein bhejna hai?</label><select id="mhTrTarget"></select></div>' +
-        '<div class="field"><label>Tareeqa</label><select id="mhTrMode"><option value="move">Move (yahan se hata do)</option><option value="copy">Copy (yahan bhi rahe)</option></select></div>' +
+        '<div class="field" style="display:none"><select id="mhTrMode"><option value="move">Move (yahan se hata do)</option><option value="copy">Copy (yahan bhi rahe)</option></select></div>' +
       '</div>' +
       '<div class="chip-row" id="mhTrTabs"></div>' +
       '<div class="field" style="margin:8px 0;"><select id="mhTrSort" aria-label="Sort"><option value="new">Latest pehle (new to old)</option><option value="old">Purane pehle (old to new)</option></select></div>' +
       '<div class="field" style="margin:8px 0;"><input id="mhTrSearch" type="search" placeholder="Search\u2026" autocomplete="off"></div>' +
       '<button type="button" class="btn-cancel mhs-small" id="mhTrAll" style="margin:0 0 8px;">Select all</button>' +
       '<div id="mhTrList"></div>' +
-      '<div class="mhtr-bar"><span id="mhTrSummary"></span><button type="button" class="btn-save" id="mhTrGo">Transfer karein</button></div>' +
+      '<div class="mhtr-bar"><span id="mhTrSummary"></span><button type="button" class="btn-cancel" id="mhTrCopy">Copy (dono shops mein)</button><button type="button" class="btn-save" id="mhTrGo">Move (yahan se hatayein)</button></div>' +
     '</div>';
   document.body.appendChild(ov);
   $('mhTrClose').onclick = function(){ try{ requestOverlayClose(); }catch(e){} };
@@ -20165,7 +20166,8 @@ function ensureTransferUi(){
     rows.forEach(function(r){ trState[r.bucket][r.id] = all ? 0 : 1; });
     renderTransferList();
   };
-  $('mhTrGo').onclick = function(){ try{ doTransfer(); }catch(e){ console.error(e); toast('Transfer nahi ho saka: ' + (e && e.message ? e.message : 'dobara try karein')); } };
+  $('mhTrCopy').onclick = function(){ $('mhTrMode').value = 'copy'; $('mhTrGo').dataset.copy = '1'; $('mhTrGo').click(); };
+  $('mhTrGo').onclick = function(){ $('mhTrMode').value = this.dataset.copy ? 'copy' : 'move'; delete this.dataset.copy; try{ doTransfer(); }catch(e){ console.error(e); toast('Transfer nahi ho saka: ' + (e && e.message ? e.message : 'dobara try karein')); } };
 }
 function visibleRows(){
   var q = trState.search;
@@ -20191,7 +20193,7 @@ function counts(){ return { i: picked('items'), x: picked('exp'), d: picked('due
 function renderTransferSummary(){
   var c = counts();
   $('mhTrSummary').textContent = c.i + ' mobiles \u00b7 ' + c.x + ' expenses \u00b7 ' + c.d + ' pending \u00b7 ' + c.c + ' contacts';
-  $('mhTrGo').disabled = !(c.i || c.x || c.d || c.c);
+  $('mhTrGo').disabled = $('mhTrCopy').disabled = !(c.i || c.x || c.d || c.c);
   $('mhTrTabs').innerHTML = [['items','Stock'],['sold','Sold'],['dues','Pending'],['exp','Expenses'],['con','Contacts']].map(function(t){
     var n = trRows(t[0]).filter(function(r){ return trState[r.bucket][r.id]; }).length;
     return '<span class="chip-opt' + (trState.tab === t[0] ? ' on' : '') + '" data-trtab="' + t[0] + '">' + t[1] + ' (' + n + ')</span>';
