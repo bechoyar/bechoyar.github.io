@@ -15315,7 +15315,7 @@ window.__MHE.enExtra = Object.assign(window.__MHE.enExtra || {}, {"Model likhein
   }
   function isIgnoredTextNode(node){
     var p=node.parentElement;
-    return !p || (/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE)$/i.test(p.tagName)||(p.tagName==='OPTION'&&!(window.__MHE&&window.__MHE.has(textOriginals.get(node)||node.nodeValue)))) || p.closest('#mhLanguageSwitch,.auth-language-switch');
+    return !p || (/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE)$/i.test(p.tagName)||(p.tagName==='OPTION'&&!(window.__MHE&&window.__MHE.has(textOriginals.get(node)||node.nodeValue)))) || p.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest');
   }
   function updateText(node){
     if(!node || node.nodeType!==3 || isIgnoredTextNode(node)) return;
@@ -15326,7 +15326,7 @@ window.__MHE.enExtra = Object.assign(window.__MHE.enExtra || {}, {"Model likhein
   }
   var attrNames=['title','aria-label','placeholder','alt'];
   function updateAttributes(el){
-    if(!el || el.nodeType!==1 || el.closest('#mhLanguageSwitch,.auth-language-switch')) return;
+    if(!el || el.nodeType!==1 || el.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest')) return;
     var store=attrOriginals.get(el);
     if(!store){store={};attrOriginals.set(el,store);}
     attrNames.forEach(function(name){
@@ -20496,15 +20496,27 @@ if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
 })();
 </script>
 <style id="mh-guest-style">
-#mhGuest{position:fixed;inset:0;z-index:100000;background:#f4f5f8;color:#14161c;overflow:auto;padding:14px 14px 40px;font-family:Inter,system-ui,sans-serif}
-#mhGuest .w{max-width:980px;margin:auto}#mhGuest header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#mhGuest button,#mhTypeCards button{font:700 14px inherit;border:1px solid #e2e4ea;background:#fff;color:#14161c;border-radius:12px;padding:11px 14px;cursor:pointer}
+#mhGuest{position:fixed;inset:0;z-index:100000;background:#f5f6f9;color:#14161c;overflow:auto;font-family:Inter,system-ui,sans-serif;direction:ltr;text-align:left}
+#mhGuest *,#mhTypeCards *{box-sizing:border-box}#mhGuest .w{max-width:1180px;margin:auto;padding:0 16px}
+#mhGuest button,#mhTypeCards button{font:600 14px Inter,system-ui,sans-serif;border:1px solid #e2e4ea;background:#fff;color:#14161c;border-radius:10px;padding:10px 14px;cursor:pointer}
 #mhGuest .p,#mhDemoJoin{background:#e3172b;color:#fff;border-color:#e3172b}
-#mhGuest .demo{background:#fff;border-radius:14px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
-#mhGuest input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #e2e4ea;background:#fff;color:#14161c;margin-bottom:12px}
-#mhGuestList{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-#mhGuestList article{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
-#mhGuestList img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+#mhGuest .top{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid #e8e9ee}
+#mhGuest .top .w{display:flex;align-items:center;gap:10px;height:64px}
+#mhGuest .logo{font-size:22px;font-weight:800;margin-right:auto;white-space:nowrap}#mhGuest .logo i{font-style:normal;color:#e3172b}
+#mhGuest .hero{background:#14161c;color:#fff;padding:34px 0}#mhGuest h1{margin:0 0 6px;font-size:clamp(24px,4vw,38px);color:#fff}#mhGuest .hero p{margin:0 0 18px;color:#c9cbd3}
+#mhGuest input,#mhGuest select{font:500 15px Inter,system-ui,sans-serif;padding:13px;border-radius:10px;border:1px solid #e2e4ea;background:#fff;color:#14161c}
+#mhGuest #mhGuestQ{width:100%;max-width:640px;direction:ltr!important;text-align:left!important}
+#mhGuestBrands{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px}#mhGuestBrands button{white-space:nowrap;border-radius:99px}#mhGuestBrands button.on{background:#14161c;color:#fff}
+#mhGuest .bar{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+#mhGuestList{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+#mhGuestList article{background:#fff;border:1px solid #e8e9ee;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+#mhGuestList .ph{aspect-ratio:16/10;background:#eceef3;display:flex;align-items:center;justify-content:center;font-size:44px}
+#mhGuestList .in{padding:12px;display:flex;flex-direction:column;gap:5px;flex:1}#mhGuestList strong{font-size:18px;color:#e3172b}#mhGuestList small{color:#6b6f7b}#mhGuestList button{margin-top:auto}
+#mhGuest .demo{background:#fff;border:1px solid #e8e9ee;border-radius:14px;padding:18px;margin:24px 0 40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+#mhGuestMenu{position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.45);display:none}#mhGuestMenu.open{display:block}
+#mhGuestMenu nav{width:min(300px,85%);height:100%;background:#fff;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#mhGuestMenu nav button{text-align:left;border:0;padding:13px}#mhGuestMenu nav button.p{text-align:center}#mhGuestMenu hr{width:100%;border:0;border-top:1px solid #e8e9ee}
+@media(max-width:560px){#mhGuest .top .hide{display:none}}
 #mhTypeCards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mhTypeCards button.on{border:2px solid #e3172b;background:#fdeef0}
 #mhDemoJoin{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100001;border:0;border-radius:999px;padding:14px 22px;font-weight:800;white-space:nowrap}
 </style>
@@ -20520,28 +20532,42 @@ if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
     setAccEmailMode(mode);
     if(type){$('acc-account-type').value=type;setAccEmailMode(mode);mark()}
   }
+  var brand='';
+  function money(v){return String(v||'').replace(/\d{4,}/g,function(n){return Number(n).toLocaleString('en-PK')})}
   function draw(){
-    var q=$('mhGuestQ').value.toLowerCase().trim();
-    var list=rows.filter(function(x){return !q||[x.brand,x.model,x.city,x.area,x.storage].join(' ').toLowerCase().indexOf(q)>-1});
+    var q=$('mhGuestQ').value.toLowerCase().trim(),sort=$('mhGuestSort').value,seen={};
+    $('mhGuestBrands').innerHTML=['All'].concat(rows.map(function(x){return x.brand}).filter(function(b){return b&&!seen[b.toLowerCase()]&&(seen[b.toLowerCase()]=1)})).map(function(b){var v=b==='All'?'':b;return '<button data-brand="'+esc(v)+'"'+(v===brand?' class="on"':'')+'>'+esc(b)+'</button>'}).join('');
+    var list=rows.filter(function(x){return(!brand||String(x.brand).toLowerCase()===brand.toLowerCase())&&(!q||[x.brand,x.model,x.city,x.area,x.storage].join(' ').toLowerCase().indexOf(q)>-1)});
+    var price=function(x){return parseFloat(String(x.priceRange||x.price||'').replace(/,/g,''))||0};
+    var time=function(x){var t=x.updatedAt||x.createdAt;return t&&t.seconds||Date.parse(t)/1000||0};
+    list.sort(function(a,b){return sort==='low'?price(a)-price(b):sort==='high'?price(b)-price(a):time(b)-time(a)});
+    $('mhGuestCount').textContent=list.length+' ads';
     $('mhGuestList').innerHTML=list.map(function(x){
+      var p=x.priceRange||x.price;
       var img=[].concat(x.photos||x.images||x.photo||[])[0];img=img&&(img.url||img);
-      return '<article>'+(typeof img==='string'&&/^(data:image|https:)/.test(img)?'<img loading="lazy" alt="" src="'+esc(img)+'">':'')+
-        '<b>'+esc(x.brand+' '+x.model)+'</b><small>'+esc([x.ram,x.storage,x.condition].filter(Boolean).join(' · '))+'</small>'+
-        '<strong>'+esc(x.priceRange||x.price||'Qeemat poochein')+'</strong><small>'+esc([x.area,x.city].filter(Boolean).join(', '))+'</small>'+
-        '<button data-go="login">Rabta karein</button></article>';
+      var pic=typeof img==='string'&&/^(data:image|https:)/.test(img)?'<img alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover" src="'+esc(img)+'">':'📱';
+      return '<article><div class="ph">'+pic+'</div><div class="in"><strong>'+(p?'Rs '+esc(money(p)):'Qeemat poochein')+'</strong><b>'+esc(x.brand+' '+x.model)+'</b><small>'+esc([x.ram,x.storage,x.condition].filter(Boolean).join(' · '))+'</small><small>📍 '+esc([x.area,x.city].filter(Boolean).join(', ')||'Pakistan')+'</small><button data-go="login">Rabta karein</button></div></article>';
     }).join('')||'<p>Abhi koi mobile nahi mila.</p>';
   }
   function show(){
     if($('mhGuest')||flag('mh_guest_off')||window.__MH_DEMO_MODE)return;
     var g=document.createElement('div');g.id='mhGuest';
-    g.innerHTML='<div class="w"><header><h2>Becho Yar</h2><span><button data-go="login">Login</button> <button class="p" data-go="sell">Mobile Bechein</button></span></header>'+
-      '<div class="demo"><span><b>Mobile shop hai?</b><br>Stock aur munafa ka hisab rakhein.</span><button data-go="demo">Free demo dekhein</button></div>'+
-      '<input id="mhGuestQ" type="search" placeholder="Mobile, brand ya city dhoondein"><div id="mhGuestList">Mobiles load ho rahe hain…</div></div>';
+    var item=function(go,t){return '<button data-go="'+go+'">'+t+'</button>'};
+    g.innerHTML='<div class="top"><div class="w"><button data-go="menu" aria-label="Menu">☰</button><span class="logo">Becho <i>Yar</i></span><button class="hide" data-go="login">Login</button><button class="p" data-go="sell">+ Mobile Bechein</button></div></div>'+
+      '<div id="mhGuestMenu"><nav><span class="logo">Becho <i>Yar</i></span><hr>'+item('home','🛍️ Marketplace')+item('login','👥 Community / Posts')+item('login','💬 Chats')+item('login','🏪 Manage My Listings')+'<hr>'+item('demo','📊 Shop hisab demo')+item('login','🔑 Login')+'<button class="p" data-go="sell">Account banayein</button></nav></div>'+
+      '<div class="hero"><div class="w"><h1>Mobile khareedein aur bechein</h1><p>Apne shehar ke mobiles, seedha seller se rabta.</p><input id="mhGuestQ" type="search" placeholder="Brand, model ya shehar likhein"></div></div>'+
+      '<div class="w"><div id="mhGuestBrands"></div><div class="bar"><b id="mhGuestCount"></b><select id="mhGuestSort"><option value="new">Latest pehle</option><option value="low">Qeemat: kam se zyada</option><option value="high">Qeemat: zyada se kam</option></select></div><div id="mhGuestList">Mobiles load ho rahe hain…</div>'+
+      '<div class="demo"><span><b>Mobile shop hai?</b><br>Stock, sale aur munafa ka hisab ek jagah rakhein.</span><button class="p" data-go="demo">Free demo dekhein</button></div></div>';
     document.body.appendChild(g);
-    $('mhGuestQ').oninput=draw;
+    $('mhGuestQ').oninput=draw;$('mhGuestSort').onchange=draw;
     g.onclick=function(e){
+      var menu=$('mhGuestMenu');
+      if(e.target===menu){menu.classList.remove('open');return}
+      var chip=e.target.closest('[data-brand]');if(chip){brand=chip.getAttribute('data-brand');draw();return}
       var b=e.target.closest('[data-go]');if(!b)return;var go=b.getAttribute('data-go');
-      if(go==='login')toAuth('login');
+      if(go==='menu')menu.classList.add('open');
+      else if(go==='home'){menu.classList.remove('open');g.scrollTop=0}
+      else if(go==='login')toAuth('login');
       else if(go==='sell')toAuth('signup');
       else{flag('mh_guest_off','1');close();$('btnEnterDemo').click()}
     };
