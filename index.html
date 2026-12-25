@@ -20495,6 +20495,91 @@ document.addEventListener('DOMContentLoaded', function(){ try{ ensureUi(); }catc
 if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
 })();
 </script>
+<style id="mh-guest-style">
+#mhGuest{position:fixed;inset:0;z-index:100000;background:#f4f5f8;color:#14161c;overflow:auto;padding:14px 14px 40px;font-family:Inter,system-ui,sans-serif}
+#mhGuest .w{max-width:980px;margin:auto}#mhGuest header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#mhGuest button,#mhTypeCards button{font:700 14px inherit;border:1px solid #e2e4ea;background:#fff;color:#14161c;border-radius:12px;padding:11px 14px;cursor:pointer}
+#mhGuest .p,#mhDemoJoin{background:#e3172b;color:#fff;border-color:#e3172b}
+#mhGuest .demo{background:#fff;border-radius:14px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mhGuest input{box-sizing:border-box;width:100%;padding:13px;border-radius:12px;border:1px solid #e2e4ea;background:#fff;color:#14161c;margin-bottom:12px}
+#mhGuestList{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#mhGuestList article{background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px}
+#mhGuestList img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+#mhTypeCards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#mhTypeCards button.on{border:2px solid #e3172b;background:#fdeef0}
+#mhDemoJoin{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100001;border:0;border-radius:999px;padding:14px 22px;font-weight:800;white-space:nowrap}
+</style>
+<script id="mh-guest-script">
+(function(){
+  var $=function(i){return document.getElementById(i)},rows=[],started=false;
+  function flag(k,v){try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function close(){var g=$('mhGuest');if(g)g.remove()}
+  function toAuth(mode,type){
+    flag('mh_guest_off','1');close();
+    $('accountOverlay').classList.remove('hidden');
+    setAccEmailMode(mode);
+    if(type){$('acc-account-type').value=type;setAccEmailMode(mode);mark()}
+  }
+  function draw(){
+    var q=$('mhGuestQ').value.toLowerCase().trim();
+    var list=rows.filter(function(x){return !q||[x.brand,x.model,x.city,x.area,x.storage].join(' ').toLowerCase().indexOf(q)>-1});
+    $('mhGuestList').innerHTML=list.map(function(x){
+      var img=[].concat(x.photos||x.images||x.photo||[])[0];img=img&&(img.url||img);
+      return '<article>'+(typeof img==='string'&&/^(data:image|https:)/.test(img)?'<img loading="lazy" alt="" src="'+esc(img)+'">':'')+
+        '<b>'+esc(x.brand+' '+x.model)+'</b><small>'+esc([x.ram,x.storage,x.condition].filter(Boolean).join(' · '))+'</small>'+
+        '<strong>'+esc(x.priceRange||x.price||'Qeemat poochein')+'</strong><small>'+esc([x.area,x.city].filter(Boolean).join(', '))+'</small>'+
+        '<button data-go="login">Rabta karein</button></article>';
+    }).join('')||'<p>Abhi koi mobile nahi mila.</p>';
+  }
+  function show(){
+    if($('mhGuest')||flag('mh_guest_off')||window.__MH_DEMO_MODE)return;
+    var g=document.createElement('div');g.id='mhGuest';
+    g.innerHTML='<div class="w"><header><h2>Becho Yar</h2><span><button data-go="login">Login</button> <button class="p" data-go="sell">Mobile Bechein</button></span></header>'+
+      '<div class="demo"><span><b>Mobile shop hai?</b><br>Stock aur munafa ka hisab rakhein.</span><button data-go="demo">Free demo dekhein</button></div>'+
+      '<input id="mhGuestQ" type="search" placeholder="Mobile, brand ya city dhoondein"><div id="mhGuestList">Mobiles load ho rahe hain…</div></div>';
+    document.body.appendChild(g);
+    $('mhGuestQ').oninput=draw;
+    g.onclick=function(e){
+      var b=e.target.closest('[data-go]');if(!b)return;var go=b.getAttribute('data-go');
+      if(go==='login')toAuth('login');
+      else if(go==='sell')toAuth('signup');
+      else{flag('mh_guest_off','1');close();$('btnEnterDemo').click()}
+    };
+    fbDb.collection('marketplaceListings').where('listingStatus','==','available').limit(100).get().then(function(snap){
+      rows=[];snap.forEach(function(d){rows.push(d.data())});if($('mhGuest'))draw();
+    }).catch(function(e){console.warn(e);if($('mhGuest'))$('mhGuestList').textContent='Mobiles load nahi huay. Internet check karke page refresh karein.'});
+  }
+  function mark(){var v=$('acc-account-type').value;[].forEach.call(document.querySelectorAll('#mhTypeCards button'),function(b){b.classList.toggle('on',b.dataset.type===v)})}
+  function cards(){
+    var sel=$('acc-account-type');if(!sel||$('mhTypeCards'))return;
+    sel.insertAdjacentHTML('afterbegin','<option value="">—</option>');sel.value='';sel.parentNode.style.display='none';
+    var box=document.createElement('div');box.id='mhTypeCards';
+    box.innerHTML='<button type="button" data-type="user">🛍️ Aam User<br><small>Mobile khareedein ya bechein</small></button><button type="button" data-type="shop">🏪 Shopkeeper<br><small>Shop ka hisab aur ads</small></button>';
+    sel.parentNode.parentNode.insertBefore(box,sel.parentNode);
+    box.onclick=function(e){var b=e.target.closest('button');if(!b)return;sel.value=b.dataset.type;setAccEmailMode('signup');mark()};
+    /* signup needs a chosen type */
+    document.addEventListener('click',function(e){
+      if(window.currentAuthFormMode==='signup'&&!sel.value&&e.target.closest('#btnAccountSignup,#btnGoogleAuth')){e.preventDefault();e.stopImmediatePropagation();alert('Pehle Aam User ya Shopkeeper select karein.')}
+    },true);
+  }
+  function demoButton(){
+    var on=!!window.__MH_DEMO_MODE,b=$('mhDemoJoin');
+    if(on&&!b){b=document.createElement('button');b.id='mhDemoJoin';b.textContent='Apni shop ka free account banayein';b.onclick=function(){flag('mh_join_shop','1');location.reload()};document.body.appendChild(b)}
+    if(!on&&b)b.remove();
+  }
+  var timer=setInterval(function(){
+    demoButton();
+    if(started||typeof fbAuth==='undefined'||!fbAuth||typeof fbDb==='undefined'||!fbDb)return;
+    started=true;
+    fbAuth.onAuthStateChanged(function(u){
+      if(u){flag('mh_guest_off',null);flag('mh_join_shop',null);close()}
+      else if(flag('mh_join_shop')){flag('mh_join_shop',null);setTimeout(function(){toAuth('signup','shop')},600)}
+      else show();
+    });
+  },500);
+  cards();
+})();
+</script>
 </body>
 </html>
 
