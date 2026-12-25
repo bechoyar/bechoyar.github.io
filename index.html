@@ -13471,7 +13471,7 @@ function updateMenuProfileUI(){
   const shop=String(shopProfile.shopName||'').trim();
   const address=[shopProfile.shopAddress,shopProfile.shopCity].map(v=>String(v||'').trim()).filter(Boolean).join(', ');
   nameEl.textContent = owner || shop || 'Z Mobile';
-  phoneEl.textContent = [shop,address].filter(Boolean).join(', ') || 'Mobile Hisab';
+  phoneEl.textContent = [shop,address].join(', ').split(',').map(v=>v.trim()).filter((v,i,all)=>v && all.findIndex(x=>x.toLowerCase()===v.toLowerCase())===i).join(', ') || 'Mobile Hisab';
 }
 
 function updateAdminOnlySettingsUI(){
@@ -16315,7 +16315,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 <style id="phase15-desktop-platform-shell">
 /* Desktop platform pages occupy the Home content column; persistent app menu stays visible. */
 @media (min-width:1000px){
-  html body #personalAccountHome{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:304px!important;width:auto!important;height:auto!important;min-height:0!important;inset:0 0 0 304px!important;z-index:10!important;overflow:hidden!important;background:var(--bg,#fff)!important;}
+  html body #personalAccountHome{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:344px!important;width:auto!important;height:auto!important;min-height:0!important;inset:0 0 0 344px!important;z-index:10!important;overflow:hidden!important;background:var(--bg,#fff)!important;}
   html body #personalAccountHome>header{min-height:82px!important;height:82px!important;padding:18px 28px 12px!important;border-bottom:1px solid var(--border,#eceef2)!important;background:var(--bg,#fff)!important;}
   html body #personalAccountHome>header #platformHubClose{display:none!important;}
   html body #personalAccountHome #personalScreenHost{height:calc(100% - 82px)!important;max-width:none!important;width:100%!important;margin:0!important;padding:24px 28px 40px!important;overflow:auto!important;}
@@ -16328,7 +16328,7 @@ body.mh-urdu-mode :is(.badge,.badges,.toast,.save-error-banner,.empty) {
 @media (min-width:1000px){
   html body #overlay:not(.hidden){
     position:fixed!important;
-    inset:82px 0 0 304px!important;
+    inset:82px 0 0 344px!important;
     width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
     display:block!important;overflow:hidden!important;
     padding:24px 28px 32px!important;box-sizing:border-box!important;
@@ -21170,7 +21170,7 @@ html body .app>header #quickPrivacyHeaderBtn{color:var(--lelo-ink)!important;}
 html body .app>header #quickPrivacyHeaderBtn svg{stroke:var(--lelo-ink)!important;color:var(--lelo-ink)!important;}
 /* ===== LELO DESKTOP LAYOUT (>=1000px): persistent sidebar + wide content grid ===== */
 @media (min-width:1000px){
-  html body .app{max-width:none!important;width:auto!important;margin:0 0 0 304px!important;padding:0 28px 60px 0!important;}
+  html body .app{max-width:none!important;width:auto!important;margin:0 0 0 344px!important;padding:0 28px 60px 0!important;}
   html body .app>header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:18px 0 6px 28px!important;}
   html body .app>header .header-top{margin:0 0 14px!important;min-height:76px!important;}
   html body .app>header .menu-btn,html body .menu-safe-close{display:none!important;}
@@ -21451,8 +21451,8 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
 @media (min-width:1000px){
   /* Keep the original app and its pinned left menu visible. */
   html body #personalAccountHome{
-    position:fixed!important;top:82px!important;right:0!important;bottom:0!important;left:304px!important;
-    inset:82px 0 0 304px!important;width:auto!important;height:auto!important;min-height:0!important;
+    position:fixed!important;top:82px!important;right:0!important;bottom:0!important;left:344px!important;
+    inset:82px 0 0 344px!important;width:auto!important;height:auto!important;min-height:0!important;
     z-index:10!important;overflow:hidden!important;background:#f4f5f8!important;color:#14161c!important;
     border:0!important;border-radius:0!important;box-shadow:none!important;
   }
@@ -21493,8 +21493,8 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
     hub.style.setProperty('top','82px','important');
     hub.style.setProperty('right','0','important');
     hub.style.setProperty('bottom','0','important');
-    hub.style.setProperty('left','304px','important');
-    hub.style.setProperty('inset','82px 0 0 304px','important');
+    hub.style.setProperty('left','344px','important');
+    hub.style.setProperty('inset','82px 0 0 344px','important');
     hub.style.setProperty('width','auto','important');
     hub.style.setProperty('height','auto','important');
     hub.style.setProperty('z-index','10','important');
@@ -21549,7 +21549,7 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
 @media (min-width:1000px){
   /* All regular business menu overlays become content pages to the right of the persistent sidebar. */
   html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#settingsOverlay):not(.hidden){
-    position:fixed!important;inset:82px 0 0 304px!important;left:304px!important;right:0!important;top:82px!important;bottom:0!important;
+    position:fixed!important;inset:82px 0 0 344px!important;left:344px!important;right:0!important;top:82px!important;bottom:0!important;
     width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
     display:block!important;align-items:stretch!important;justify-content:flex-start!important;
     padding:0!important;margin:0!important;background:#f4f5f8!important;z-index:18!important;
@@ -21565,7 +21565,7 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
   /* Keep the page content aligned with the Home dashboard's full-width content area. */
   html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay)>.sheet>*{max-width:none;}
   html body #settingsOverlay:not(.hidden){
-    position:fixed!important;inset:82px 0 0 304px!important;left:304px!important;right:0!important;top:82px!important;bottom:0!important;
+    position:fixed!important;inset:82px 0 0 344px!important;left:344px!important;right:0!important;top:82px!important;bottom:0!important;
     display:block!important;padding:0!important;margin:0!important;background:#f4f5f8!important;z-index:18!important;overflow:auto!important;
   }
   html body #settingsOverlay .settings-shell{
@@ -21585,7 +21585,7 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
 <style id="phase18-all-sections-docking">
 @media (min-width:1000px){
   html body :is(#expensesOverlay,#udharOverlay,#contactsOverlay,#analyticsOverlay,#reportsOverlay,#activityHistoryOverlay,#recycleBinOverlay,#settingsOverlay):not(.hidden){
-    position:fixed!important;inset:82px 0 0 304px!important;left:304px!important;right:0!important;top:82px!important;bottom:0!important;
+    position:fixed!important;inset:82px 0 0 344px!important;left:344px!important;right:0!important;top:82px!important;bottom:0!important;
     width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;display:block!important;
     align-items:stretch!important;justify-content:flex-start!important;padding:0!important;margin:0!important;
     background:#f4f5f8!important;z-index:18!important;overflow:auto!important;box-sizing:border-box!important;
