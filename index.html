@@ -12998,11 +12998,13 @@ function resolveUserRoleAndShop(user){
     if(userRole==='user') return Promise.resolve();
     // Restore mandatory shop-profile fields from the account document onto a
     // fresh device before the Google profile-completion gate is evaluated.
+    /* Main-shop record must never absorb another branch's profile that happens to be in memory. */
+    const _mp=(typeof activeShopStorageId!=='undefined' && activeShopStorageId && activeShopStorageId!==user.uid)?{}:(shopProfile||{});
     if(d.shopName || d.ownerName || d.shopPhone || d.shopAddress || d.shopCity){
-      const restoredProfile=Object.assign({},shopProfile,{shopName:d.shopName||shopProfile.shopName||'',ownerName:d.ownerName||shopProfile.ownerName||'',shopPhone:d.shopPhone||shopProfile.shopPhone||'',shopAddress:d.shopAddress||shopProfile.shopAddress||'',shopCity:d.shopCity||shopProfile.shopCity||'',rentType:d.rentType||shopProfile.rentType||'rented',monthlyRent:Number(d.monthlyRent!=null?d.monthlyRent:shopProfile.monthlyRent)||0,rentDueDay:Number(d.rentDueDay!=null?d.rentDueDay:shopProfile.rentDueDay)||1});
+      const restoredProfile=Object.assign({},_mp,{shopName:d.shopName||_mp.shopName||'',ownerName:d.ownerName||_mp.ownerName||'',shopPhone:d.shopPhone||_mp.shopPhone||'',shopAddress:d.shopAddress||_mp.shopAddress||'',shopCity:d.shopCity||_mp.shopCity||'',rentType:d.rentType||_mp.rentType||'rented',monthlyRent:Number(d.monthlyRent!=null?d.monthlyRent:_mp.monthlyRent)||0,rentDueDay:Number(d.rentDueDay!=null?d.rentDueDay:_mp.rentDueDay)||1});
       try{localStorage.setItem(shopScopedStorageKeyForId(LS_SHOP_PROFILE_KEY,user.uid),JSON.stringify(restoredProfile));}catch(e){}
     }
-    const payload={role:userRole,shopId:userShopId,accessStatus:userAccessStatus,accessReason:userAccessReason,email:user.email||d.email||null,shopName:d.shopName||shopProfile.shopName||'',ownerName:d.ownerName||shopProfile.ownerName||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const payload={role:userRole,shopId:(d.shopId||user.uid),accessStatus:userAccessStatus,accessReason:userAccessReason,email:user.email||d.email||null,shopName:d.shopName||_mp.shopName||'',ownerName:d.ownerName||_mp.ownerName||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     return fbDb.collection('users').doc(user.uid).set(payload,{merge:true});
   }).catch(function(err){
     console.error('Could not resolve user role', err);
@@ -19799,8 +19801,16 @@ function ensureUi(){
       '<button type="button" class="btn-save mhs-add" id="mhShopsAddBtn">+ Nayi shop / branch banayein</button>' +
       '<div class="mhs-form hidden" id="mhShopsForm">' +
         '<div class="field"><label>Shop / branch ka naam <span class="mhr-req">*</span></label><input id="mhs-name" maxlength="60" placeholder="e.g. Z Mobile \u2014 Branch 2" autocomplete="off"></div>' +
-        '<div class="field"><label>City</label><input id="mhs-city" maxlength="40" placeholder="City" autocomplete="off"></div>' +
-        '<div class="settings-note">Nayi shop ka stock, sales, repairs aur hisab bilkul alag rahega. Switch karne ke baad shop ki baaqi details poochi ja sakti hain.</div>' +
+        '<div class="field"><label>Owner name <span class="mhr-req">*</span></label><input id="mhs-owner" maxlength="60" placeholder="Owner ka naam" autocomplete="off"></div>' +
+        '<div class="field"><label>Shop phone number <span class="mhr-req">*</span></label><input id="mhs-phone" type="tel" inputmode="tel" maxlength="20" placeholder="03xx-xxxxxxx" autocomplete="off"></div>' +
+        '<div class="field"><label>Shop address <span class="mhr-req">*</span></label><input id="mhs-address" maxlength="120" placeholder="Bazar / plaza / gali" autocomplete="off"></div>' +
+        '<div class="field"><label>City <span class="mhr-req">*</span></label><input id="mhs-city" maxlength="40" placeholder="City" autocomplete="off"></div>' +
+        '<div class="field"><label>Shop type</label><select id="mhs-rent-type"><option value="rented">Rented shop</option><option value="owned">Owned shop</option></select></div>' +
+        '<div class="two-col" id="mhs-rent-row">' +
+          '<div class="field"><label>Monthly rent (Rs.) <span class="mhr-req">*</span></label><input id="mhs-rent" type="number" min="0" inputmode="numeric" placeholder="e.g. 25000"></div>' +
+          '<div class="field"><label>Rent date (1-31) <span class="mhr-req">*</span></label><input id="mhs-rent-day" type="number" min="1" max="31" inputmode="numeric" placeholder="e.g. 5"></div>' +
+        '</div>' +
+        '<div class="settings-note">Nayi shop ka stock, sales, repairs aur hisab bilkul alag rahega. In details ko baad mein Shop Profile se badla ja sakta hai.</div>' +
         '<div class="sheet-actions"><button type="button" class="btn-cancel" id="mhs-cancel">Cancel</button><button type="button" class="btn-save" id="mhs-create">Create shop</button></div>' +
       '</div>' +
     '</div>';
@@ -19809,10 +19819,16 @@ function ensureUi(){
   ov.addEventListener('click', function(ev){ if(ev.target === ov){ try{ requestOverlayClose(); }catch(e){} } });
   $('mhShopsAddBtn').onclick = function(){
     if((ownerDoc && (ownerDoc.shops || []).length + 1 >= MAX_SHOPS)){ toast('Ek Gmail par zyada se zyada ' + MAX_SHOPS + ' shops ban sakti hain.'); return; }
+    ['mhs-name','mhs-phone','mhs-address','mhs-city','mhs-rent','mhs-rent-day'].forEach(function(i){ $(i).value = ''; });
+    $('mhs-rent-type').value = 'rented';
+    $('mhs-rent-row').style.display = '';
+    var po = ''; try{ po = (shopProfile && shopProfile.ownerName) || ''; }catch(e){}
+    $('mhs-owner').value = po;
     $('mhShopsForm').classList.remove('hidden');
     $('mhShopsAddBtn').classList.add('hidden');
     $('mhs-name').focus();
   };
+  $('mhs-rent-type').addEventListener('change', function(){ $('mhs-rent-row').style.display = this.value === 'owned' ? 'none' : ''; });
   $('mhs-cancel').onclick = function(){ $('mhShopsForm').classList.add('hidden'); $('mhShopsAddBtn').classList.remove('hidden'); };
   $('mhs-create').onclick = function(){ createShop().catch(function(e){ console.error(e); toast('Shop nahi ban saki: ' + (e && e.message ? e.message : 'internet check karein')); resetCreateBtn(); }); };
   $('mhShopsList').addEventListener('click', function(ev){
@@ -19888,25 +19904,38 @@ function nextShopId(){
   return ownerUid + '_s' + (n + 1);
 }
 function createShop(){
-  var name = $('mhs-name').value.trim(), city = $('mhs-city').value.trim();
-  if(!name){ alert('Shop / branch ka naam likhein.'); $('mhs-name').focus(); return Promise.resolve(); }
+  var f = {
+    name: $('mhs-name').value.trim(), owner: $('mhs-owner').value.trim(), phone: $('mhs-phone').value.trim(),
+    address: $('mhs-address').value.trim(), city: $('mhs-city').value.trim(),
+    rentType: $('mhs-rent-type').value === 'owned' ? 'owned' : 'rented',
+    rent: Number($('mhs-rent').value) || 0, day: Math.floor(Number($('mhs-rent-day').value)) || 0
+  };
+  var checks = [[f.name,'Shop / branch ka naam likhein.','mhs-name'],[f.owner,'Owner name likhein.','mhs-owner'],[f.phone,'Shop phone number likhein.','mhs-phone'],[f.address,'Shop address likhein.','mhs-address'],[f.city,'City likhein.','mhs-city']];
+  for(var i = 0; i < checks.length; i++){ if(!checks[i][0]){ alert(checks[i][1]); $(checks[i][2]).focus(); return Promise.resolve(); } }
+  if(f.rentType === 'rented'){
+    if(!(f.rent > 0)){ alert('Monthly rent ki sahi amount likhein.'); $('mhs-rent').focus(); return Promise.resolve(); }
+    if(!(f.day >= 1 && f.day <= 31)){ alert('Rent date 1 se 31 ke darmiyan likhein.'); $('mhs-rent-day').focus(); return Promise.resolve(); }
+  }
   if(!isShopOwner() || !ownerUid){ toast('Pehle login karein.'); return Promise.resolve(); }
   if(!navigator.onLine){ toast('Nayi shop banane ke liye internet zaroori hai.'); return Promise.resolve(); }
   var list = shopList();
   if(list.length >= MAX_SHOPS){ toast('Ek Gmail par zyada se zyada ' + MAX_SHOPS + ' shops ban sakti hain.'); return Promise.resolve(); }
   var btn = $('mhs-create'); btn.disabled = true; btn.textContent = 'Creating\u2026';
   var id = nextShopId();
-  var entry = { id: id, name: name, city: city, createdAt: Date.now() };
+  var entry = { id: id, name: f.name, city: f.city, owner: f.owner, phone: f.phone, createdAt: Date.now() };
+  /* write this shop's own profile first (local), so it opens fully set up */
+  try{
+    var prof = {
+      shopName: f.name, ownerName: f.owner, shopPhone: f.phone, shopAddress: f.address, shopCity: f.city,
+      rentType: f.rentType, monthlyRent: f.rentType === 'rented' ? f.rent : 0, rentDueDay: f.rentType === 'rented' ? f.day : 1,
+      rentReminderEnabled: true, rentPaidMonths: []
+    };
+    localStorage.setItem(shopScopedStorageKeyForId(LS_SHOP_PROFILE_KEY, id), JSON.stringify(prof));
+  }catch(e){ console.warn(e); }
   return fbDb.collection('users').doc(ownerUid).set({
     shops: firebase.firestore.FieldValue.arrayUnion(entry),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true }).then(function(){
-    /* pre-fill the new shop's own profile so the setup form only asks what is missing */
-    try{
-      var cur = (typeof shopProfile !== 'undefined' && shopProfile) || {};
-      var prof = { shopName: name, shopCity: city, ownerName: cur.ownerName || '', shopPhone: cur.shopPhone || '' };
-      localStorage.setItem(shopScopedStorageKeyForId(LS_SHOP_PROFILE_KEY, id), JSON.stringify(prof));
-    }catch(e){ console.warn(e); }
     toast('\u2713 Shop ban gayi \u2014 ab wo khul rahi hai.');
     switchShop(id);
   });
