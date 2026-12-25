@@ -19714,6 +19714,12 @@ window.__mhBR = { addWarranty: addWarranty, calcJob: calcJob, readJobs: readJobs
 .mhs-open{padding:9px 16px;border-radius:9px;border:none;background:var(--accent);color:var(--accent-text);font-weight:700}
 .mhs-add{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:none}
 .mhs-form{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px}
+.mhs-exists{margin-top:12px;background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:12px;display:none}
+.mhs-ex-title{font-weight:800;margin-bottom:6px}.mhs-ex-sub{font-size:12.5px;color:var(--text-dim);margin:4px 0 8px;line-height:1.45}
+.mhs-ex-shop{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.mhs-ex-shop span{color:var(--accent);font-weight:700;white-space:nowrap}
+.mhs-ex-btn{display:block;width:100%;padding:11px;border-radius:10px;border:none;background:var(--accent);color:var(--accent-text);font-weight:700;margin-top:6px;font-size:14px}
+.mhs-ex-btn.alt{background:var(--surface);color:var(--text);border:1px solid var(--accent)}
 </style>
 <script id="mh-multishop-v1">
 /* ==========================================================================
@@ -19752,7 +19758,7 @@ window.mhResolveShopId = function(d, uid, fallback){
 
 function currentUid(){ try{ return fbUser && fbUser.uid ? fbUser.uid : ''; }catch(e){ return ''; } }
 function isShopOwner(){
-  try{ return !!(fbUser && fbDb && (userRole === 'shop' || (userRole === 'admin' && !(typeof isAdminShopView === 'function' && isAdminShopView()))) && !window.__MH_DEMO_MODE); }catch(e){ return false; }
+  try{ return !!(fbUser && fbDb && isGoogleUser(fbUser) && (userRole === 'shop' || (userRole === 'admin' && !(typeof isAdminShopView === 'function' && isAdminShopView()))) && !window.__MH_DEMO_MODE); }catch(e){ return false; }
 }
 function shopList(){
   var uid = ownerUid, d = ownerDoc || {};
@@ -19780,7 +19786,8 @@ function ensureOwnerListener(){
       ownerDoc = snap.exists ? (snap.data() || {}) : {};
       updateMenuItem();
       renderShops();
-      maybeShowChooser();
+      writeShopsCache();
+      if(!handleAuthFlags()) maybeShowChooser();
     }, function(err){ console.warn('Owner doc listener', err); });
   }catch(e){ console.warn(e); }
 }
@@ -19801,7 +19808,7 @@ function ensureUi(){
       '<button type="button" class="btn-save mhs-add" id="mhShopsAddBtn">+ Nayi shop / branch banayein</button>' +
       '<div class="mhs-form hidden" id="mhShopsForm">' +
         '<div class="field"><label>Shop / branch ka naam <span class="mhr-req">*</span></label><input id="mhs-name" maxlength="60" placeholder="e.g. Z Mobile \u2014 Branch 2" autocomplete="off"></div>' +
-        '<div class="field"><label>Owner name <span class="mhr-req">*</span></label><input id="mhs-owner" maxlength="60" placeholder="Owner ka naam" autocomplete="off"></div>' +
+        '<div class="field"><label>Owner name / Shop manager name <span class="mhr-req">*</span></label><input id="mhs-owner" maxlength="60" placeholder="Owner ya shop manager ka naam" autocomplete="off"></div>' +
         '<div class="field"><label>Shop phone number <span class="mhr-req">*</span></label><input id="mhs-phone" type="tel" inputmode="tel" maxlength="20" placeholder="03xx-xxxxxxx" autocomplete="off"></div>' +
         '<div class="field"><label>Shop address <span class="mhr-req">*</span></label><input id="mhs-address" maxlength="120" placeholder="Bazar / plaza / gali" autocomplete="off"></div>' +
         '<div class="field"><label>City <span class="mhr-req">*</span></label><input id="mhs-city" maxlength="40" placeholder="City" autocomplete="off"></div>' +
@@ -19910,7 +19917,7 @@ function createShop(){
     rentType: $('mhs-rent-type').value === 'owned' ? 'owned' : 'rented',
     rent: Number($('mhs-rent').value) || 0, day: Math.floor(Number($('mhs-rent-day').value)) || 0
   };
-  var checks = [[f.name,'Shop / branch ka naam likhein.','mhs-name'],[f.owner,'Owner name likhein.','mhs-owner'],[f.phone,'Shop phone number likhein.','mhs-phone'],[f.address,'Shop address likhein.','mhs-address'],[f.city,'City likhein.','mhs-city']];
+  var checks = [[f.name,'Shop / branch ka naam likhein.','mhs-name'],[f.owner,'Owner name / Shop manager name likhein.','mhs-owner'],[f.phone,'Shop phone number likhein.','mhs-phone'],[f.address,'Shop address likhein.','mhs-address'],[f.city,'City likhein.','mhs-city']];
   for(var i = 0; i < checks.length; i++){ if(!checks[i][0]){ alert(checks[i][1]); $(checks[i][2]).focus(); return Promise.resolve(); } }
   if(f.rentType === 'rented'){
     if(!(f.rent > 0)){ alert('Monthly rent ki sahi amount likhein.'); $('mhs-rent').focus(); return Promise.resolve(); }
@@ -19968,8 +19975,111 @@ function maybeShowChooser(){
   openShops(true);
 }
 
+
+/* ---------- remember this Gmail's shops on this device (for the "account already exists" screen) ---------- */
+function writeShopsCache(){
+  try{
+    var email = String(fbUser && fbUser.email || '').toLowerCase();
+    if(!email || !ownerDoc) return;
+    var list = shopList().filter(function(x){ return x.name; }).map(function(x){ return { id: x.id, name: x.name, city: x.city }; });
+    if(list.length) localStorage.setItem('mh_shopsCache_' + email, JSON.stringify({ uid: ownerUid, shops: list }));
+  }catch(e){}
+}
+/* Flags set on the sign-in screen: "add another shop" / "Google from Create Account". */
+function handleAuthFlags(){
+  var add = '', fromSignup = '';
+  try{ add = sessionStorage.getItem('mh_addShopAfterLogin') || ''; fromSignup = sessionStorage.getItem('mh_googleFromSignup') || ''; }catch(e){}
+  if(!add && !fromSignup) return false;
+  var hasShop = !!(ownerDoc && (ownerDoc.shopName || (ownerDoc.shops || []).length));
+  if(!hasShop) return false;                       /* brand-new Google account: normal setup runs */
+  try{ sessionStorage.removeItem('mh_addShopAfterLogin'); sessionStorage.removeItem('mh_googleFromSignup'); sessionStorage.setItem('mh_shop_chosen_' + ownerUid, '1'); }catch(e){}
+  chooserShown = true;
+  setTimeout(function(){
+    openShops(false);
+    if(add){ var b = $('mhShopsAddBtn'); if(b) b.click(); }
+    else { $('mhShopsTitle').textContent = '\ud83d\udce7 Is Gmail par ye accounts pehle se hain'; }
+  }, 400);
+  return true;
+}
+
+/* ---------- "account already exists" panel on the Create Account screen ---------- */
+function formEmail(){ var e = $('acc-email'); return e ? String(e.value || '').trim().toLowerCase() : ''; }
+function isGmailAddr(e){ return /@(gmail|googlemail)\.com$/i.test(e); }
+function hideExistsPanel(){ var h = $('mhExistsPanel'); if(h) h.style.display = 'none'; }
+function renderExistsPanel(){
+  var err = $('accountErrorMsg');
+  if(!err) return;
+  var host = $('mhExistsPanel');
+  if(!host){
+    host = document.createElement('div');
+    host.id = 'mhExistsPanel'; host.className = 'mhs-exists';
+    err.parentNode.insertBefore(host, err.nextSibling);
+    host.addEventListener('click', existsClick);
+  }
+  var email = formEmail(), gm = isGmailAddr(email), cache = null;
+  try{ cache = JSON.parse(localStorage.getItem('mh_shopsCache_' + email) || 'null'); }catch(e){}
+  var h = '<div class="mhs-ex-title">\ud83d\udce7 Is ' + (gm ? 'Gmail' : 'email') + ' par account pehle se hai</div>';
+  if(cache && cache.shops && cache.shops.length){
+    h += '<div class="mhs-ex-sub">Is account par ye shops hain (click karke login karein):</div>' +
+      cache.shops.map(function(s){
+        return '<button type="button" class="mhs-ex-shop" data-exshop="' + esc(s.id) + '" data-uid="' + esc(cache.uid) + '">\ud83c\udfea <b dir="auto">' + esc(s.name || 'Shop') + '</b>' + (s.city ? ' \u00b7 ' + esc(s.city) : '') + '<span>Login \u25b8</span></button>';
+      }).join('');
+  } else if(gm){
+    h += '<div class="mhs-ex-sub">Login karne ke baad is Gmail ki saari shops nazar aa jayengi.</div>';
+  }
+  if(gm){
+    h += '<button type="button" class="mhs-ex-btn" data-ex="login">\ud83d\udd10 Google se login karein</button>' +
+         '<button type="button" class="mhs-ex-btn alt" data-ex="addshop">\u2795 Is account par ek aur shop register karein</button>';
+  } else {
+    h += '<div class="mhs-ex-sub">Normal (email / password) account par sirf 1 shop ho sakti hai. Zyada shops ke liye Gmail se Google login use karein.</div>' +
+         '<button type="button" class="mhs-ex-btn" data-ex="loginmode">Login karein</button>';
+  }
+  host.innerHTML = h;
+  host.style.display = 'block';
+}
+function existsClick(ev){
+  var shop = ev.target.closest('[data-exshop]');
+  if(shop){
+    try{ localStorage.setItem(selKey(shop.getAttribute('data-uid')), shop.getAttribute('data-exshop')); }catch(e){}
+    hideExistsPanel(); googleSignIn(); return;
+  }
+  var b = ev.target.closest('[data-ex]');
+  if(!b) return;
+  var a = b.getAttribute('data-ex');
+  hideExistsPanel();
+  if(a === 'login') googleSignIn();
+  else if(a === 'addshop'){ try{ sessionStorage.setItem('mh_addShopAfterLogin', '1'); }catch(e){} googleSignIn(); }
+  else if(a === 'loginmode'){ var l = $('btnGoToLoginMode'); if(l) l.click(); }
+}
+(function wrapAuth(){
+  var orig = window.showAccountError;
+  if(typeof orig === 'function' && !orig.__mhWrapped){
+    var w = function(msg){
+      orig.apply(this, arguments);
+      try{
+        if(String(msg || '').indexOf('pehle se registered hai') !== -1){ var el = $('accountErrorMsg'); if(el) el.style.display = 'none'; renderExistsPanel(); }
+        else hideExistsPanel();
+      }catch(e){}
+    };
+    w.__mhWrapped = true; window.showAccountError = w;
+  }
+  var g = $('btnGoogleAuth');
+  if(g && !g.__mhHooked){
+    g.__mhHooked = true;
+    g.addEventListener('click', function(){
+      hideExistsPanel();
+      try{
+        var su = $('accSignupModeActions');
+        if(su && su.style.display !== 'none') sessionStorage.setItem('mh_googleFromSignup', '1');
+      }catch(e){}
+    }, true);
+  }
+  var em = $('acc-email');
+  if(em && !em.__mhHooked){ em.__mhHooked = true; em.addEventListener('input', hideExistsPanel); }
+})();
+
 setInterval(function(){
-  try{ ensureOwnerListener(); updateMenuItem(); syncBranchName(); if(ownerUid && ownerDoc && !chooserShown) maybeShowChooser(); }catch(e){}
+  try{ ensureOwnerListener(); updateMenuItem(); syncBranchName(); if(ownerUid && ownerDoc){ if(!handleAuthFlags() && !chooserShown) maybeShowChooser(); } }catch(e){}
 }, 2500);
 document.addEventListener('DOMContentLoaded', function(){ try{ ensureUi(); }catch(e){} });
 if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
