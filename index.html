@@ -9605,7 +9605,7 @@ function restoreData(file){
         customOptionData={extra:parsed.customOptionData.extra||{},hidden:parsed.customOptionData.hidden||{},
           issueOverrides:parsed.customOptionData.issueOverrides||{},cardVisibility:parsed.customOptionData.cardVisibility||{},
           badgeColor:parsed.customOptionData.badgeColor||{},badgeProminent:parsed.customOptionData.badgeProminent||{},
-          platforms:parsed.customOptionData.platforms||{},globalCustomFields:parsed.customOptionData.globalCustomFields||[]};
+          platforms:parsed.customOptionData.platforms||{},transferContacts:parsed.customOptionData.transferContacts||[],globalCustomFields:parsed.customOptionData.globalCustomFields||[]};
         const v=JSON.stringify(customOptionData),k=shopStorageKey(LS_CUSTOM_OPTIONS_KEY);localStorage.setItem(k,v);
         if(localStorage.getItem(k)!==v){failedAt='custom options';throw new Error(failedAt);}
       }
@@ -11281,6 +11281,10 @@ function buildContactsList(){
       });
     }
   });
+  ((customOptionData && customOptionData.transferContacts) || []).forEach(function(c){
+    const name = c.name==='(Naam nahi diya)' ? '' : c.name, key = contactKey(name, c.number);
+    if(!map[key]) map[key] = {name: c.name || '(Naam nahi diya)', number: c.number || '', transactions: []};
+  });
   return Object.keys(map).map(function(k){ return map[k]; })
     .sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
 }
@@ -11324,6 +11328,9 @@ function editContactDetails(encodedName, encodedNumber){
       const matchesPurchase = String(e.sellerName||'').trim()===oldName && String(e.sellerNumber||'').trim()===oldNumber;
       if(matchesSale){ e.customer = newName; e.customerNumber = newNumber; e._syncUpdatedAt = Date.now(); e.lastUpdatedAt = e._syncUpdatedAt; changed++; }
       if(matchesPurchase){ e.sellerName = newName; e.sellerNumber = newNumber; e._syncUpdatedAt = Date.now(); e.lastUpdatedAt = e._syncUpdatedAt; changed++; }
+    });
+    (customOptionData.transferContacts||[]).forEach(function(c){
+      if((c.name==='(Naam nahi diya)'?'':String(c.name||'').trim())===(oldName==='(Naam nahi diya)'?'':oldName) && String(c.number||'').trim()===oldNumber){ c.name=newName; c.number=newNumber; c.id=contactKey(newName,newNumber); changed++; saveCustomOptionData(); }
     });
     if(!changed){ alert('Is contact ki matching transaction nahi mili.'); return; }
     saveInventory(); closeDialog(); renderContacts(); showToast('✓ Contact update save ho gaya — cloud sync shuru ho gayi hai');
@@ -20004,7 +20011,7 @@ function maybeShowChooser(){
 
 
 /* ======================= Transfer mobiles / expenses between shops ======================= */
-var trState = { tab: 'items', items: {}, exp: {}, search: '' };
+var trState = { tab: 'items', items: {}, exp: {}, dues: {}, con: {}, search: '' };
 var TR_PREFIX = 'mh_transfer_';
 
 function trNum(v){ var n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
@@ -20025,6 +20032,42 @@ function stockItems(){
 }
 function transferableExpenses(){
   try{ return (expenses || []).filter(function(x){ return x && !x.autoRent; }); }catch(e){ return []; }
+}
+function soldItems(){ try{ return (inventory || []).filter(function(e){ return e && e.sold; }); }catch(e){ return []; } }
+function saleDue(e){
+  var total = e.saleTotal != null ? trNum(e.saleTotal) : trNum(e.sell) * (trNum(e.quantity) || 1);
+  return Math.max(0, e.balanceDue != null ? trNum(e.balanceDue) : total - (e.paymentReceived != null ? trNum(e.paymentReceived) : total));
+}
+function billLeft(b){
+  return Math.max(0, trNum(b.amount) - (manualDuePayments || []).filter(function(p){ return String(p.billId) === String(b.id) && !p.deleted; }).reduce(function(n, p){ return n + trNum(p.amount); }, 0));
+}
+function trDate(v){ return v ? formatDateDisplay(dateOnly(v)) : '\u2014'; }
+function trContacts(){
+  return buildContactsList().map(function(c){ return { id: contactKey(c.name === '(Naam nahi diya)' ? '' : c.name, c.number), name: c.name, number: c.number }; });
+}
+/* tab rows: {id, bucket, title, lines, amount, hay} */
+function trRows(tab){
+  var join = function(a){ return a.filter(Boolean).join(' \u00b7 '); };
+  function mobile(e){
+    var lines = [
+      join([[e.ram, e.storage].filter(Boolean).join('/'), e.color, e.condition, trNum(e.quantity) > 1 ? 'Qty ' + e.quantity : '']),
+      join([(e.imei || e.imei1) ? 'IMEI ' + (e.imei || e.imei1) : '', e.imei2 ? 'IMEI2 ' + e.imei2 : '']),
+      'Khareed: ' + (e.buyDateUnknown ? 'Unknown' : trDate(e.buyDate)) + (e.sold ? ' \u00b7 Sale: ' + trDate(e.saleDate) : ''),
+      join([e.sellerName || e.sellerNumber ? 'Seller: ' + join([e.sellerName, e.sellerNumber]) : '', e.sold && (e.customer || e.customerNumber) ? 'Customer: ' + join([e.customer, e.customerNumber]) : ''])
+    ];
+    return { id: e.id, bucket: 'items', title: ((e.brand || '') + ' ' + (e.model || '')).trim() || 'Item', lines: lines, amount: e.sold ? (trNum(e.sell) ? 'Sale ' + trMoney(e.sell) : '') : (trNum(e.buy) ? 'Buy ' + trMoney(e.buy) : '') };
+  }
+  var rows = [];
+  if(tab === 'items') rows = stockItems().map(mobile);
+  else if(tab === 'sold') rows = soldItems().map(mobile);
+  else if(tab === 'exp') rows = transferableExpenses().map(function(x){ return { id: x.id, bucket: 'exp', title: x.category || 'Expense', lines: [trDate(x.date), x.notes], amount: trMoney(x.amount) }; });
+  else if(tab === 'dues'){
+    rows = (manualDues || []).filter(function(b){ return b && !b.deleted && billLeft(b) > 0; }).map(function(b){
+      return { id: b.id, bucket: 'dues', title: b.personName || 'Pending', lines: [b.direction === 'payable' ? 'Deni hai' : 'Leni hai', join([b.phone, b.reason]), 'Date: ' + trDate(b.date) + (b.dueDate ? ' \u00b7 Due: ' + trDate(b.dueDate) : '')], amount: trMoney(billLeft(b)) };
+    }).concat(soldItems().filter(function(e){ return saleDue(e) > 0; }).map(function(e){ var r = mobile(e); r.lines.unshift('Sale ki baqi raqam (mobile record saath jayega)'); r.amount = 'Baqi ' + trMoney(saleDue(e)); return r; }));
+  } else rows = trContacts().map(function(c){ return { id: c.id, bucket: 'con', title: c.name, lines: [c.number], amount: '' }; });
+  rows.forEach(function(r){ r.hay = [r.title, r.amount].concat(r.lines).join(' ').toLowerCase(); });
+  return rows;
 }
 function otherShops(){
   var cur = ''; try{ cur = String(userShopId); }catch(e){}
@@ -20062,53 +20105,39 @@ function ensureTransferUi(){
   $('mhTrList').addEventListener('change', function(ev){
     var c = ev.target.closest('[data-trid]');
     if(!c) return;
-    trState[trState.tab][c.getAttribute('data-trid')] = c.checked ? 1 : 0;
+    trState[c.getAttribute('data-trbucket')][c.getAttribute('data-trid')] = c.checked ? 1 : 0;
     renderTransferSummary();
   });
   $('mhTrAll').onclick = function(){
-    var rows = visibleRows(), all = rows.length && rows.every(function(r){ return trState[trState.tab][r.id]; });
-    rows.forEach(function(r){ trState[trState.tab][r.id] = all ? 0 : 1; });
+    var rows = visibleRows(), all = rows.length && rows.every(function(r){ return trState[r.bucket][r.id]; });
+    rows.forEach(function(r){ trState[r.bucket][r.id] = all ? 0 : 1; });
     renderTransferList();
   };
   $('mhTrGo').onclick = function(){ try{ doTransfer(); }catch(e){ console.error(e); toast('Transfer nahi ho saka: ' + (e && e.message ? e.message : 'dobara try karein')); } };
 }
 function visibleRows(){
   var q = trState.search;
-  if(trState.tab === 'items'){
-    return stockItems().filter(function(e){
-      return !q || [e.brand, e.model, e.imei, e.imei1, e.imei2, e.storage, e.ram].join(' ').toLowerCase().indexOf(q) !== -1;
-    });
-  }
-  return transferableExpenses().filter(function(x){
-    return !q || [x.category, x.notes, x.date, x.amount].join(' ').toLowerCase().indexOf(q) !== -1;
-  });
+  return trRows(trState.tab).filter(function(r){ return !q || r.hay.indexOf(q) !== -1; });
 }
 function renderTransferList(){
   var rows = visibleRows(), host = $('mhTrList');
-  if(!rows.length){ host.innerHTML = '<div class="empty">' + (trState.tab === 'items' ? 'Koi stock mobile nahi mila.' : 'Koi expense nahi mila.') + '</div>'; renderTransferSummary(); return; }
-  host.innerHTML = rows.map(function(r){
-    var chk = trState[trState.tab][r.id] ? ' checked' : '';
-    if(trState.tab === 'items'){
-      var buy = trNum(r.buyPrice != null ? r.buyPrice : r.buy);
-      var spec = [r.ram, r.storage].filter(Boolean).join('/');
-      return '<label class="mhtr-row"><input type="checkbox" data-trid="' + esc(r.id) + '"' + chk + '><span class="mhtr-t"><b dir="auto">' + esc(((r.brand || '') + ' ' + (r.model || '')).trim() || 'Item') + '</b><small>' + esc([spec, r.imei || r.imei1 || ''].filter(Boolean).join(' \u00b7 ')) + '</small></span><span class="mhtr-a">' + (buy ? esc(trMoney(buy)) : '') + '</span></label>';
-    }
-    return '<label class="mhtr-row"><input type="checkbox" data-trid="' + esc(r.id) + '"' + chk + '><span class="mhtr-t"><b dir="auto">' + esc(r.category || 'Expense') + '</b><small dir="auto">' + esc([r.date, r.notes].filter(Boolean).join(' \u00b7 ')) + '</small></span><span class="mhtr-a">' + esc(trMoney(r.amount)) + '</span></label>';
-  }).join('');
+  host.innerHTML = rows.length ? rows.map(function(r){
+    return '<label class="mhtr-row"><input type="checkbox" data-trbucket="' + r.bucket + '" data-trid="' + esc(r.id) + '"' + (trState[r.bucket][r.id] ? ' checked' : '') + '><span class="mhtr-t"><b dir="auto">' + esc(r.title) + '</b>' +
+      r.lines.filter(Boolean).map(function(l){ return '<small dir="auto" style="white-space:normal;overflow-wrap:anywhere">' + esc(l) + '</small>'; }).join('') +
+      '</span><span class="mhtr-a">' + esc(r.amount) + '</span></label>';
+  }).join('') : '<div class="empty">Koi record nahi mila.</div>';
   renderTransferSummary();
 }
-function counts(){
-  var i = Object.keys(trState.items).filter(function(k){ return trState.items[k]; }).length;
-  var x = Object.keys(trState.exp).filter(function(k){ return trState.exp[k]; }).length;
-  return { i: i, x: x };
-}
+function picked(b){ return Object.keys(trState[b]).filter(function(k){ return trState[b][k]; }).length; }
+function counts(){ return { i: picked('items'), x: picked('exp'), d: picked('dues'), c: picked('con') }; }
 function renderTransferSummary(){
   var c = counts();
-  $('mhTrSummary').textContent = c.i + ' mobiles \u00b7 ' + c.x + ' expenses';
-  $('mhTrGo').disabled = !(c.i || c.x);
-  $('mhTrTabs').innerHTML =
-    '<span class="chip-opt' + (trState.tab === 'items' ? ' on' : '') + '" data-trtab="items">\ud83d\udcf1 Mobiles (' + c.i + ')</span>' +
-    '<span class="chip-opt' + (trState.tab === 'exp' ? ' on' : '') + '" data-trtab="exp">\ud83e\uddfe Expenses (' + c.x + ')</span>';
+  $('mhTrSummary').textContent = c.i + ' mobiles \u00b7 ' + c.x + ' expenses \u00b7 ' + c.d + ' pending \u00b7 ' + c.c + ' contacts';
+  $('mhTrGo').disabled = !(c.i || c.x || c.d || c.c);
+  $('mhTrTabs').innerHTML = [['items','Stock'],['sold','Sold'],['dues','Pending'],['exp','Expenses'],['con','Contacts']].map(function(t){
+    var n = trRows(t[0]).filter(function(r){ return trState[r.bucket][r.id]; }).length;
+    return '<span class="chip-opt' + (trState.tab === t[0] ? ' on' : '') + '" data-trtab="' + t[0] + '">' + t[1] + ' (' + n + ')</span>';
+  }).join('');
 }
 function renderTransfer(){ renderTransferList(); }
 function openTransfer(){
@@ -20116,7 +20145,7 @@ function openTransfer(){
   if(!others.length){ toast('Transfer ke liye pehle doosri shop banayein.'); return; }
   if(isReadOnlyViewSafe()){ toast('Admin view mein transfer nahi ho sakta.'); return; }
   ensureTransferUi();
-  trState = { tab: 'items', items: {}, exp: {}, search: '' };
+  trState = { tab: 'items', items: {}, exp: {}, dues: {}, con: {}, search: '' };
   $('mhTrSearch').value = '';
   var cur = ''; try{ cur = (shopProfile && shopProfile.shopName) || 'Current shop'; }catch(e){}
   $('mhTrFrom').textContent = 'Source shop: ' + cur;
@@ -20130,13 +20159,18 @@ function isReadOnlyViewSafe(){ try{ return !!isAdminShopView(); }catch(e){ retur
 
 function doTransfer(){
   var c = counts();
-  if(!(c.i || c.x)) return;
+  if(!(c.i || c.x || c.d || c.c)) return;
   var targetId = $('mhTrTarget').value, mode = $('mhTrMode').value === 'copy' ? 'copy' : 'move';
   var tName = $('mhTrTarget').options[$('mhTrTarget').selectedIndex].text;
-  var items = stockItems().filter(function(e){ return trState.items[e.id]; });
+  var items = (inventory || []).filter(function(e){ return trState.items[e.id]; });
   var exps = transferableExpenses().filter(function(x){ return trState.exp[x.id]; });
-  var msg = items.length + ' mobiles aur ' + exps.length + ' expenses "' + tName + '" mein bhejne hain?\n\n' +
+  var dues = (manualDues || []).filter(function(b){ return trState.dues[b.id]; });
+  var dueIds = {}; dues.forEach(function(b){ dueIds[String(b.id)] = 1; });
+  var pays = (manualDuePayments || []).filter(function(p){ return dueIds[String(p.billId)]; });
+  var cons = trContacts().filter(function(k){ return trState.con[k.id]; });
+  var msg = items.length + ' mobiles, ' + exps.length + ' expenses, ' + dues.length + ' pending, ' + cons.length + ' contacts "' + tName + '" mein bhejne hain?\n\n' +
     (mode === 'move' ? 'Move: ye is shop se hat jayengi.' : 'Copy: ye is shop mein bhi rahengi.') +
+    (cons.length ? '\nContacts hamesha copy hote hain.' : '') +
     '\nUn ki shop kholte hi import ka option aayega.';
   if(!confirm(msg)) return;
   var from = '';
@@ -20144,7 +20178,8 @@ function doTransfer(){
   var pkg = {
     id: 'tr_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     fromShopId: String(userShopId), fromName: from, mode: mode, createdAt: Date.now(),
-    items: JSON.parse(JSON.stringify(items)), expenses: JSON.parse(JSON.stringify(exps))
+    items: JSON.parse(JSON.stringify(items)), expenses: JSON.parse(JSON.stringify(exps)),
+    dues: JSON.parse(JSON.stringify(dues)), duePayments: JSON.parse(JSON.stringify(pays)), contacts: cons
   };
   var list = pendingFor(targetId); list.push(pkg);
   if(!savePending(targetId, list)){ alert('Transfer save nahi ho saka (phone ki storage bhar gayi ho sakti hai ya photos bohat zyada hain). Kam items chun kar dobara try karein.'); return; }
@@ -20171,6 +20206,9 @@ function doTransfer(){
       var eset = {}; exps.forEach(function(x){ eset[String(x.id)] = 1; });
       if(!tryCommitExpenses(expenses.filter(function(x){ return !eset[String(x.id)]; }))) removedOk = false;
     }
+    if(removedOk && dues.length){
+      if(!tryCommitManualDueData(manualDues.filter(function(b){ return !dueIds[String(b.id)]; }), manualDuePayments.filter(function(p){ return !dueIds[String(p.billId)]; }), 'Transfer')) removedOk = false;
+    }
     try{ render(); }catch(e){}
     try{ logActivity('delete', 'Transfer to ' + tName + ': ' + items.length + ' mobiles, ' + exps.length + ' expenses', ''); }catch(e){}
   }
@@ -20194,9 +20232,8 @@ function importPackage(pkg){
     cur.items.forEach(function(it){
       var c = stripSyncFields(JSON.parse(JSON.stringify(it)));
       c.id = createUniqueRecordId('e', acc.concat(fresh));
-      c.marketplaceEnabled = false; c.sold = false;
+      c.marketplaceEnabled = false;
       c.transferredFrom = cur.fromName || ''; c.transferredAt = new Date().toISOString();
-      try{ c.lastUpdated = todayStr(); }catch(e){}
       fresh.push(c);
     });
     if(!tryCommitInventory(inventory.concat(fresh))) return { ok: false };
@@ -20215,6 +20252,28 @@ function importPackage(pkg){
     cur.expensesDone = true; addedX = freshE.length;
     savePending(shopId, all);
   }
+  if(!cur.duesDone && (cur.dues || []).length){
+    var bills = manualDues.slice(), pays = manualDuePayments.slice();
+    cur.dues.forEach(function(b){
+      var nb = stripSyncFields(JSON.parse(JSON.stringify(b)));
+      nb.id = createUniqueRecordId('manual_due', bills); bills.push(nb);
+      (cur.duePayments || []).forEach(function(p){
+        if(String(p.billId) !== String(b.id)) return;
+        var np = stripSyncFields(JSON.parse(JSON.stringify(p)));
+        np.id = createUniqueRecordId('manual_due_payment', pays); np.billId = nb.id; pays.push(np);
+      });
+    });
+    if(!tryCommitManualDueData(bills, pays, 'Transfer import')) return { ok: false, i: addedI, x: addedX };
+    cur.duesDone = true; savePending(shopId, all);
+  }
+  if((cur.contacts || []).length){
+    var list = (customOptionData.transferContacts || []).slice(), have = {};
+    list.forEach(function(k){ have[k.id] = 1; });
+    cur.contacts.forEach(function(k){ if(!have[k.id]){ list.push(k); have[k.id] = 1; } });
+    customOptionData.transferContacts = list;
+    try{ localStorage.setItem(shopStorageKey(LS_CUSTOM_OPTIONS_KEY), JSON.stringify(customOptionData)); schedulePush(); }
+    catch(e){ return { ok: false, i: addedI, x: addedX }; }
+  }
   all.splice(idx, 1);
   savePending(shopId, all);
   return { ok: true, i: addedI, x: addedX };
@@ -20232,7 +20291,7 @@ function ensureIncomingUi(){
     pk.forEach(function(p){ var r = importPackage(p); if(r.ok){ ti += r.i || 0; tx += r.x || 0; } else bad = true; });
     try{ render(); }catch(e){}
     try{ logActivity('add', 'Transfer import: ' + ti + ' mobiles, ' + tx + ' expenses', ''); }catch(e){}
-    toast(bad ? 'Kuch records import nahi ho sake \u2014 dobara try karein.' : '\u2713 ' + ti + ' mobiles aur ' + tx + ' expenses import ho gaye.');
+    toast(bad ? 'Kuch records import nahi ho sake \u2014 dobara try karein.' : '\u2713 ' + ti + ' mobiles aur ' + tx + ' expenses import ho gaye (pending aur contacts bhi, agar chune thay).');
     try{ requestOverlayClose(); }catch(e){}
     renderShops();
   };
@@ -20243,7 +20302,7 @@ function showIncoming(){
   ensureIncomingUi();
   $('mhIncomingBody').innerHTML = pk.map(function(p){
     var names = (p.items || []).slice(0, 4).map(function(e){ return ((e.brand || '') + ' ' + (e.model || '')).trim(); }).filter(Boolean).join(', ');
-    return '<div class="mhs-card" style="display:block;"><b dir="auto">' + esc(p.fromName || 'Doosri shop') + '</b> se<br>' + (p.items || []).length + ' mobiles \u00b7 ' + (p.expenses || []).length + ' expenses' +
+    return '<div class="mhs-card" style="display:block;"><b dir="auto">' + esc(p.fromName || 'Doosri shop') + '</b> se<br>' + (p.items || []).length + ' mobiles \u00b7 ' + (p.expenses || []).length + ' expenses \u00b7 ' + (p.dues || []).length + ' pending \u00b7 ' + (p.contacts || []).length + ' contacts' +
       (names ? '<div class="settings-note" dir="auto">' + esc(names) + ((p.items || []).length > 4 ? '\u2026' : '') + '</div>' : '') + '</div>';
   }).join('');
   $('mhIncomingOverlay').classList.remove('hidden');
