@@ -1,13 +1,13 @@
 {
-  "name": "BechoYar by Z Mobile",
-  "short_name": "BechoYar",
+  "name": "Becho Yar by Z Mobile",
+  "short_name": "Becho Yar",
   "id": "./",
   "start_url": "./?v=228",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
-  "description": "Used mobile sale & purchase business ke liye BechoYar app.",
+  "description": "Used mobile sale & purchase business ke liye Becho Yar app.",
   "icons": [
     {
       "src": "icon-192.png",
