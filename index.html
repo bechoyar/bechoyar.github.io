@@ -6555,7 +6555,7 @@ function adminCombinedShopBadge(e){
 }
 
 function marketplaceDraftControlHtml(e){
-  if(!canPublishToMarketplace()) return '';
+  return ''; /* every available item is published automatically */
   const enabled=!!(e && e.marketplaceEnabled);
   const eligible=!!e && !e.sold && !isReturnedSale(e) && Number(e.quantity||0)>0;
   const label=enabled?'Public Listing: ON':'Publish on Marketplace';
@@ -6590,7 +6590,7 @@ async function reconcileMarketplaceListings(){
     const d=doc.data()||{}; const iid=String(d.inventoryId||'');
     const e=byId.get(iid);
     const deleted=!e && tombIds.has(iid);
-    const stale=!!e && !(e.marketplaceEnabled && !e.sold && !isReturnedSale(e) && Number(e.quantity||0)>0);
+    const stale=!!e && !(!e.sold && !isReturnedSale(e) && Number(e.quantity||0)>0);
     if(deleted||stale) jobs.push(doc.ref.delete().catch(function(err){console.warn('Reconcile delete failed',err);}));
   });
   if(jobs.length) await Promise.all(jobs);
@@ -6601,7 +6601,7 @@ function scheduleMarketplaceReconcile(){
   let sig;
   try{
     sig=inventory.map(function(e){
-      return String(e&&e.id)+((e&&e.marketplaceEnabled&&!e.sold&&!isReturnedSale(e)&&Number(e.quantity||0)>0)?'1':'0');
+      return String(e&&e.id)+((e&&!e.sold&&!isReturnedSale(e)&&Number(e.quantity||0)>0)?'1':'0');
     }).join('|')+'#'+loadSyncTombstones().length;
   }catch(err){return;}
   if(sig===__mpReconcileSig) return;
@@ -6679,7 +6679,7 @@ async function syncMarketplaceListingsToCloud(){
   inventory.forEach(function(entry){
     if(!entry || !entry.id) return;
     const ref=fbDb.collection('marketplaceListings').doc(marketplaceListingDocId(entry.id));
-    if(entry.marketplaceEnabled && !entry.sold && !isReturnedSale(entry) && Number(entry.quantity||0)>0){
+    if(!entry.sold && !isReturnedSale(entry) && Number(entry.quantity||0)>0){
       const payload=buildPublicMarketplaceListing(entry,shopProfile,fbUser.uid);
       if(payload) jobs.push(ref.set(payload,{merge:false}));
       else jobs.push(ref.delete().catch(function(){}));
@@ -6691,6 +6691,7 @@ async function syncMarketplaceListingsToCloud(){
   if(jobs.length) await Promise.all(jobs);
 }
 async function toggleMarketplaceDraft(entryId){
+  if((inventory.find(function(x){return x.id===entryId;})||{}).marketplaceEnabled){ showToast('Stock ka har item Marketplace par rehna zaroori hai.'); return; }
   if(!canPublishToMarketplace()){showToast(marketplaceBlockedReason());return;}
   const entry=inventory.find(function(x){return String(x.id)===String(entryId);});
   if(!entry){showToast('Inventory entry nahi mili.');return;}
@@ -8616,7 +8617,7 @@ function saveEntry(){
     // Never fail silently: tell the person why the entry will not go public.
     setTimeout(function(){showToast('Entry save hogi, lekin Marketplace par publish nahi hogi: '+marketplaceBlockedReason());},400);
   }
-  data.marketplaceEnabled = marketplacePublishRequested && !formState.isSold;
+  data.marketplaceEnabled = !formState.isSold;
   data.mpCity = String((document.getElementById('entryMpCity')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,40);
   data.mpArea = String((document.getElementById('entryMpArea')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,60);
   try{if(data.mpCity)localStorage.setItem('mhDefaultCity',data.mpCity);}catch(e){}
@@ -8865,7 +8866,7 @@ function saveEntry(){
       : candidate.slice(0,1+document.querySelectorAll('#extraBuyList .extra-piece-block').length).map(function(x){return String(x.id);});
     Promise.resolve().then(async function(){
       const rowsNow=publishIds.map(function(id){return inventory.find(function(x){return String(x.id)===id;});}).filter(Boolean);
-      const wantsPublic=function(row){return !!row.marketplaceEnabled && !row.sold && !isReturnedSale(row) && Number(row.quantity||0)>0;};
+      const wantsPublic=function(row){return !row.sold && !isReturnedSale(row) && Number(row.quantity||0)>0;};
       if(rowsNow.some(wantsPublic)) showToast('Marketplace par publish ho raha hai…');
       let published=0, unpublished=0; const failures=[];
       // Parallel writes; entries that were never public need no delete call at all.
@@ -20604,6 +20605,34 @@ if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
     });
   },500);
   cards();
+})();
+</script>
+<style>#entryMarketplacePublish{display:none!important}</style>
+<script id="mh-auto-publish">
+/* Publishes new or changed stock (and old stock once) without any button. */
+(function(){
+  var busy=false;
+  setInterval(async function(){
+    try{
+      if(busy||window.__MH_DEMO_MODE||!navigator.onLine||typeof fbDb==='undefined'||!fbDb||!canPublishToMarketplace())return;
+      var key='bechoYar_published_'+userShopId,done={};
+      try{done=JSON.parse(localStorage.getItem(key))||{}}catch(e){}
+      var todo=inventory.filter(function(e){return e&&e.id&&!e.sold&&!isReturnedSale(e)&&Number(e.quantity||0)>0&&e.brand&&e.model}).map(function(e){
+        var p=buildPublicMarketplaceListing(e,shopProfile,fbUser.uid);if(!p)return null;
+        delete p.updatedAtClient;return {e:e,sig:JSON.stringify(p)};
+      }).filter(function(x){return x&&done[x.e.id]!==x.sig}).slice(0,20);
+      var live={};inventory.forEach(function(e){if(e&&!e.sold&&Number(e.quantity||0)>0)live[e.id]=1});
+      Object.keys(done).forEach(function(id){if(!live[id]){delete done[id];try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}}});
+      if(!todo.length)return;
+      busy=true;
+      for(var i=0;i<todo.length;i++){
+        await setMarketplaceListing(todo[i].e,true);
+        done[todo[i].e.id]=todo[i].sig;
+        try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}
+      }
+    }catch(err){console.warn('Auto publish pending',err)}
+    busy=false;
+  },8000);
 })();
 </script>
 </body>
