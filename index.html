@@ -19762,7 +19762,14 @@ window.mhResolveShopId = function(d, uid, fallback){
 
 function currentUid(){ try{ return fbUser && fbUser.uid ? fbUser.uid : ''; }catch(e){ return ''; } }
 function isShopOwner(){
-  try{ return !!(fbUser && fbDb && isGoogleUser(fbUser) && (userRole === 'shop' || (userRole === 'admin' && !(typeof isAdminShopView === 'function' && isAdminShopView()))) && !window.__MH_DEMO_MODE); }catch(e){ return false; }
+  try{ return !!(fbUser && fbDb && (userRole === 'shop' || (userRole === 'admin' && !(typeof isAdminShopView === 'function' && isAdminShopView()))) && !window.__MH_DEMO_MODE); }catch(e){ return false; }
+}
+/* Multiple shops: Google login OR any Gmail address. Other (normal) accounts keep exactly 1 shop. */
+function canHaveMultiple(){
+  try{
+    if(typeof isGoogleUser === 'function' && isGoogleUser(fbUser)) return true;
+    return /@(gmail|googlemail)\.com$/i.test(String(fbUser && fbUser.email || ''));
+  }catch(e){ return false; }
 }
 function shopList(){
   var uid = ownerUid, d = ownerDoc || {};
@@ -19810,6 +19817,7 @@ function ensureUi(){
       '<div class="settings-note" id="mhShopsEmail" style="margin-bottom:10px;"></div>' +
       '<div id="mhShopsList"></div>' +
       '<div id="mhShopsIncoming"></div>' +
+      '<div class="settings-note" id="mhShopsNormalNote" style="display:none;">Normal (email / password) account par sirf <b>1 shop</b> ho sakti hai. Multiple shops ke liye Gmail account (Google login) use karein.</div>' +
       '<button type="button" class="btn-cancel mhs-add hidden" id="mhShopsTransferBtn">\ud83d\ude9a Mobiles / expenses doosri shop mein transfer karein</button>' +
       '<button type="button" class="btn-save mhs-add" id="mhShopsAddBtn">+ Nayi shop / branch banayein</button>' +
       '<div class="mhs-form hidden" id="mhShopsForm">' +
@@ -19858,7 +19866,11 @@ function renderShops(){
   var list = shopList(), cur = '';
   try{ cur = String(userShopId); }catch(e){}
   try{ $('mhShopsEmail').textContent = 'Gmail: ' + (fbUser && fbUser.email ? fbUser.email : '') + ' \u00b7 ' + list.length + (list.length === 1 ? ' shop' : ' shops'); }catch(e){}
+  var multi = canHaveMultiple();
   var tb = $('mhShopsTransferBtn'); if(tb) tb.classList.toggle('hidden', list.length < 2);
+  var ab = $('mhShopsAddBtn'); if(ab && !$('mhShopsForm').classList.contains('hidden') === false) ab.classList.toggle('hidden', !multi);
+  var nt = $('mhShopsNormalNote');
+  if(nt) nt.style.display = multi ? 'none' : 'block';
   var inc = $('mhShopsIncoming');
   if(inc){
     var np = 0; try{ np = pendingFor(cur).length; }catch(e){}
@@ -19883,7 +19895,7 @@ function openShops(chooser){
   try{ pushOverlayHistory('mhShopsOverlay'); }catch(e){}
 }
 function updateMenuItem(){
-  var anchor = $('btnUdhar');
+  var anchor = $('btnUdhar') || document.querySelector('#menuDropdown .menu-item');
   var show = !!ownerUid;
   var b = $('btnMyShops');
   if(!anchor){ return; }
@@ -19938,6 +19950,7 @@ function createShop(){
     if(!(f.day >= 1 && f.day <= 31)){ alert('Rent date 1 se 31 ke darmiyan likhein.'); $('mhs-rent-day').focus(); return Promise.resolve(); }
   }
   if(!isShopOwner() || !ownerUid){ toast('Pehle login karein.'); return Promise.resolve(); }
+  if(!canHaveMultiple()){ toast('Multiple shops sirf Gmail account par ban sakti hain.'); return Promise.resolve(); }
   if(!navigator.onLine){ toast('Nayi shop banane ke liye internet zaroori hai.'); return Promise.resolve(); }
   var list = shopList();
   if(list.length >= MAX_SHOPS){ toast('Ek Gmail par zyada se zyada ' + MAX_SHOPS + ' shops ban sakti hain.'); return Promise.resolve(); }
