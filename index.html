@@ -2538,7 +2538,13 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
       </div>
 
       <div class="menu-scroll">
-        <div class="menu-section-label">Business</div>
+        <div class="menu-section-label" id="marketplaceMenuSection">Platform</div>
+        <button class="menu-item" id="btnOpenPublicMarketplace" type="button"><span class="menu-item-icon">🛍️</span><span class="menu-item-text">Marketplace</span></button>
+        <button class="menu-item" id="btnOpenCommunity" type="button"><span class="menu-item-icon">👥</span><span class="menu-item-text">Community / Posts</span></button>
+        <button class="menu-item" id="btnOpenChats" type="button"><span class="menu-item-icon">💬</span><span class="menu-item-text">Chats</span></button>
+        <button class="menu-item" id="btnOpenShopMarketplace" type="button"><span class="menu-item-icon">🏪</span><span class="menu-item-text">Manage My Listings</span></button>
+        <div class="menu-divider" id="marketplaceMenuDivider"></div>
+        <div class="menu-section-label" id="businessMenuSection">Business</div>
         <button class="menu-item" id="btnExpenses"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke-width="1.8"/><path d="M7 12h10M8 9h8" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="menu-item-text">Expenses</span></button>
         <button class="menu-item" id="btnUdhar"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg></span><span class="menu-item-text">Pending payments</span></button>
         <button class="menu-item" id="btnContacts"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke-width="1.8"/><path d="M3.5 19c.5-3.3 2.4-5 5.5-5s5 1.7 5.5 5M17 11a2.5 2.5 0 1 0 0-5M16 14c2.5.2 4 1.7 4.5 5" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="menu-item-text">Contacts</span></button>
@@ -2547,12 +2553,6 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
         <button class="menu-item" id="btnActivityHistory"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke-width="1.8"/><path d="M12 7v5l3 2M4 6l2-2M20 6l-2-2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="menu-item-text">Activity History</span></button>
         <button class="menu-item" id="btnRecycleBin"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10 11v6M14 11v6"/></svg></span><span class="menu-item-text">Recycle Bin / Deleted Items</span></button>
 
-        <div class="menu-divider" id="marketplaceMenuDivider"></div>
-        <div class="menu-section-label" id="marketplaceMenuSection">Platform</div>
-        <button class="menu-item" id="btnOpenPublicMarketplace" type="button"><span class="menu-item-icon">🛍️</span><span class="menu-item-text">Marketplace</span></button>
-        <button class="menu-item" id="btnOpenCommunity" type="button"><span class="menu-item-icon">👥</span><span class="menu-item-text">Community / Posts</span></button>
-        <button class="menu-item" id="btnOpenChats" type="button"><span class="menu-item-icon">💬</span><span class="menu-item-text">Chats</span></button>
-        <button class="menu-item" id="btnOpenShopMarketplace" type="button"><span class="menu-item-icon">🏪</span><span class="menu-item-text">Manage My Listings</span></button>
         <div class="menu-divider"></div>
         <div class="menu-section-label">App</div>
         <button class="menu-item" id="btnShareBechoYar"><span class="menu-item-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12l8-5M8 12l8 5"/><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/></svg></span><span class="menu-item-text">Share Becho Yar</span></button>
@@ -21411,7 +21411,7 @@ html body :is(#overlay,#sellOverlay,#udharOverlay,#customerBookOverlay,#cropOver
       var logo=document.createElement('div');logo.className='lelo-logo';
       logo.setAttribute('aria-label','Becho Yar');logo.innerHTML='<span class="lt" data-t="Becho "></span><b class="lt" data-t="Yar"></b>';
       menu.insertBefore(logo,menu.firstChild);
-      var first=menu.querySelector('.menu-section-label');
+      var first=menu.querySelector('#businessMenuSection');
       if(first){
         var home=document.createElement('button');
         home.type='button';home.className='menu-item active';home.id='leloHome';
