@@ -1,13 +1,13 @@
 {
-  "name": "Mobile Hisab by Z Mobile",
-  "short_name": "Mobile Hisab",
+  "name": "BechoYar by Z Mobile",
+  "short_name": "BechoYar",
   "id": "./",
   "start_url": "./?v=228",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f1115",
   "theme_color": "#0f1115",
-  "description": "Used mobile sale & purchase business ke liye Mobile Hisab app.",
+  "description": "Used mobile sale & purchase business ke liye BechoYar app.",
   "icons": [
     {
       "src": "icon-192.png",
