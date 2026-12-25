@@ -2,7 +2,7 @@
  * Keep this file beside index.html at the same hosted path/scope.
  * Firestore/Auth network calls are deliberately never cached.
  */
-const CACHE_NAME = 'bechoyar-shell-v47';
+const CACHE_NAME = 'bechoyar-shell-v48';
 const OLD_CACHE_PREFIX = 'bechoyar-shell-';
 const CORE_FILES = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const CDN_ASSETS = [
