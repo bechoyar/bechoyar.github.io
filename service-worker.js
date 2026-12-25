@@ -1,9 +1,9 @@
-/* Mobile Hisab offline shell cache — v46.
+/* BechoYar offline shell cache — v46.
  * Keep this file beside index.html at the same hosted path/scope.
  * Firestore/Auth network calls are deliberately never cached.
  */
-const CACHE_NAME = 'mobile-hisab-shell-v46';
-const OLD_CACHE_PREFIX = 'mobile-hisab-shell-';
+const CACHE_NAME = 'bechoyar-shell-v46';
+const OLD_CACHE_PREFIX = 'bechoyar-shell-';
 const CORE_FILES = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
@@ -64,7 +64,7 @@ self.addEventListener('fetch', event => {
       const indexUrl = new URL('index.html', self.registration.scope).href;
       const shell = await cache.match(indexUrl);
       if (shell) return shell;
-      return new Response('Mobile Hisab offline shell abhi cache nahi hua. Internet connect karke app ek dafa kholein.', {
+      return new Response('BechoYar offline shell abhi cache nahi hua. Internet connect karke app ek dafa kholein.', {
         status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
     })());
