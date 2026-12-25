@@ -13469,9 +13469,9 @@ function updateMenuProfileUI(){
   if(!nameEl || !phoneEl) return;
   const owner=String(shopProfile.ownerName||'').trim();
   const shop=String(shopProfile.shopName||'').trim();
-  const phone=String(shopProfile.shopPhone||'').trim();
+  const address=[shopProfile.shopAddress,shopProfile.shopCity].map(v=>String(v||'').trim()).filter(Boolean).join(', ');
   nameEl.textContent = owner || shop || 'Z Mobile';
-  phoneEl.textContent = phone || (shop ? shop + ' • Mobile Hisab' : 'Mobile Hisab');
+  phoneEl.textContent = [shop,address].filter(Boolean).join('\n') || 'Mobile Hisab';
 }
 
 function updateAdminOnlySettingsUI(){
@@ -19720,6 +19720,9 @@ window.__mhBR = { addWarranty: addWarranty, calcJob: calcJob, readJobs: readJobs
 .mhs-badge{font-size:12px;font-weight:800;color:var(--pta,#16a34a);white-space:nowrap}
 .mhs-open{padding:9px 16px;border-radius:9px;border:none;background:var(--accent);color:var(--accent-text);font-weight:700}
 .mhs-add{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:none}
+#mhShopsOverlay .hidden{display:none!important}
+#menuOwnerPhone{white-space:pre-line!important;overflow-wrap:anywhere}
+.mhs-del{background:transparent;border:1px solid #d9534f;color:#d9534f;border-radius:8px;padding:7px 10px}
 .mhs-form{margin-top:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px}
 .mhs-exists{margin-top:12px;background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:12px;display:none}
 .mhs-ex-title{font-weight:800;margin-bottom:6px}.mhs-ex-sub{font-size:12.5px;color:var(--text-dim);margin:4px 0 8px;line-height:1.45}
@@ -19823,6 +19826,12 @@ function ensureUi(){
       '<h2 id="mhShopsTitle">\ud83c\udfea My Shops</h2>' +
       '<div class="settings-note" id="mhShopsEmail" style="margin-bottom:10px;"></div>' +
       '<div id="mhShopsList"></div>' +
+      '<div class="mhs-form hidden" id="mhShopsDel">' +
+        '<b id="mhs-del-title" dir="auto"></b>' +
+        '<div class="settings-note">Ye shop aap ki list se hat jayegi. Confirm karne ke liye neeche <b>DELETE</b> likhein.</div>' +
+        '<div class="field"><input id="mhs-del-word" autocomplete="off" placeholder="DELETE"></div>' +
+        '<div class="sheet-actions"><button type="button" class="btn-cancel" id="mhs-del-cancel">Cancel</button><button type="button" class="btn-save" id="mhs-del-ok" disabled>Shop delete karein</button></div>' +
+      '</div>' +
       '<div id="mhShopsIncoming"></div>' +
       '<div class="settings-note" id="mhShopsNormalNote" style="display:none;">Normal (email / password) account par sirf <b>1 shop</b> ho sakti hai. Multiple shops ke liye Gmail account (Google login) use karein.</div>' +
       '<button type="button" class="btn-cancel mhs-add hidden" id="mhShopsTransferBtn">\ud83d\ude9a Mobiles / expenses doosri shop mein transfer karein</button>' +
@@ -19864,7 +19873,12 @@ function ensureUi(){
   $('mhShopsList').addEventListener('click', function(ev){
     var b = ev.target.closest('[data-switch]');
     if(b) switchShop(b.getAttribute('data-switch'));
+    var d = ev.target.closest('[data-delshop]');
+    if(d) askDelete(d.getAttribute('data-delshop'));
   });
+  $('mhs-del-word').addEventListener('input', function(){ $('mhs-del-ok').disabled = this.value.trim().toUpperCase() !== 'DELETE'; });
+  $('mhs-del-cancel').onclick = function(){ $('mhShopsDel').classList.add('hidden'); };
+  $('mhs-del-ok').onclick = function(){ deleteShop(); };
 }
 function resetCreateBtn(){ var b = $('mhs-create'); if(b){ b.disabled = false; b.textContent = 'Create shop'; } }
 function renderShops(){
@@ -19888,7 +19902,7 @@ function renderShops(){
     return '<div class="mhs-card' + (isCur ? ' cur' : '') + '">' +
       '<div class="mhs-info"><b dir="auto">' + esc(s.name || (s.primary ? 'Main shop' : 'New shop')) + '</b>' +
       '<span>' + esc([s.primary ? 'Main shop' : 'Branch', s.city].filter(Boolean).join(' \u00b7 ')) + '</span></div>' +
-      (isCur ? '<span class="mhs-badge">\u2713 Open hai</span>' : '<button type="button" class="mhs-open" data-switch="' + esc(s.id) + '">Open</button>') +
+      (isCur ? '<span class="mhs-badge">\u2713 Open hai</span>' : (s.primary ? '' : '<button type="button" class="mhs-del" data-delshop="' + esc(s.id) + '">Delete</button>') + '<button type="button" class="mhs-open" data-switch="' + esc(s.id) + '">Open</button>') +
       '</div>';
   }).join('');
 }
@@ -19896,6 +19910,7 @@ function openShops(chooser){
   ensureUi();
   $('mhShopsTitle').textContent = chooser ? '\ud83c\udfea Kaun si shop kholni hai?' : '\ud83c\udfea My Shops';
   $('mhShopsForm').classList.add('hidden');
+  $('mhShopsDel').classList.add('hidden');
   $('mhShopsAddBtn').classList.remove('hidden');
   renderShops();
   $('mhShopsOverlay').classList.remove('hidden');
@@ -19935,9 +19950,43 @@ function switchShop(id){
   /* local data is stored per shop, so nothing is lost; give pending cloud writes a moment, then reload clean */
   setTimeout(function(){ location.reload(); }, 900);
 }
+var delId = '';
+function askDelete(id){
+  var shop = shopList().filter(function(x){ return x.id === id; })[0];
+  if(!shop || shop.primary || id === String(userShopId)) return;
+  var waiting = 0; try{ waiting = pendingFor(id).length; }catch(e){}
+  if(waiting){ alert('Is shop mein transfer import hona baaqi hai. Pehle shop khol kar import karein, phir delete karein.'); return; }
+  delId = id;
+  $('mhs-del-title').textContent = '"' + (shop.name || 'Branch') + '" delete karein?';
+  $('mhs-del-word').value = ''; $('mhs-del-ok').disabled = true;
+  $('mhShopsDel').classList.remove('hidden');
+  $('mhShopsDel').scrollIntoView({ block: 'center' });
+}
+/* Removes the branch from the list only. Its records are kept, and the entry moves to deletedShops. */
+function deleteShop(){
+  var id = delId;
+  if(!id || !ownerUid || id === String(userShopId)) return;
+  if(!navigator.onLine){ toast('Shop delete karne ke liye internet zaroori hai.'); return; }
+  var btn = $('mhs-del-ok'); btn.disabled = true;
+  var ref = fbDb.collection('users').doc(ownerUid);
+  return fbDb.runTransaction(function(tx){
+    return tx.get(ref).then(function(snap){
+      var d = snap.data() || {};
+      var gone = (d.shops || []).filter(function(s){ return s.id === id; });
+      tx.set(ref, {
+        shops: (d.shops || []).filter(function(s){ return s.id !== id; }),
+        deletedShops: (d.deletedShops || []).concat(gone),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+  }).then(function(){
+    $('mhShopsDel').classList.add('hidden');
+    toast('\u2713 Shop delete ho gayi.');
+  }).catch(function(e){ console.warn(e); btn.disabled = false; toast('Shop delete nahi ho saki. Internet check karein.'); });
+}
 function nextShopId(){
   var n = 1;
-  ((ownerDoc && ownerDoc.shops) || []).forEach(function(s){
+  ((ownerDoc && ownerDoc.shops) || []).concat((ownerDoc && ownerDoc.deletedShops) || []).forEach(function(s){
     var m = String(s && s.id || '').match(/_s(\d+)$/);
     if(m) n = Math.max(n, Number(m[1]));
   });
