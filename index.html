@@ -3356,13 +3356,14 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
     </div>
     <div id="personalAccountHome" style="display:none;position:fixed;inset:0;z-index:10020;background:var(--bg,#111);color:var(--text,#fff);overflow:hidden;">
       <header style="height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--border,#444);background:var(--card,#222);">
-        <div style="font-size:21px;font-weight:850;letter-spacing:-.4px;">Mobile <span style="color:var(--accent,#f59e0b);">Market</span></div>
+        <div style="font-size:21px;font-weight:850;letter-spacing:-.4px;">Becho <span style="color:#e3172b;">Yar</span></div>
         <button type="button" id="platformHubClose" aria-label="Close platform" style="width:38px;height:38px;border-radius:50%;border:1px solid var(--border,#555);background:var(--bg,#111);color:inherit;font-size:22px;font-weight:800;">×</button>
       </header>
       <main id="personalScreenHost" style="height:calc(100% - 126px);overflow:auto;padding:17px 16px 26px;">
         <section class="personal-screen" data-personal-screen="home">
+<div class="by-hero">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div style="font-size:23px;font-weight:850;">Used Mobile Marketplace</div>
+            <div style="font-size:clamp(24px,4vw,38px);font-weight:800;">Mobile khareedein aur bechein</div>
             <button type="button" id="marketplaceCloseX" aria-label="Close Marketplace" title="Close"
               style="flex:0 0 40px;width:40px;height:40px;border:1px solid #e2e5eb;border-radius:50%;background:#fff;color:#191b22;font-size:25px;font-weight:800;line-height:1;box-shadow:0 2px 8px rgba(20,25,35,.06);">×</button>
           </div>
@@ -3370,6 +3371,7 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
           <div style="display:flex;gap:8px;margin:17px 0 15px;">
             <input id="marketSearchInput" type="search" placeholder="Brand ya model search karein" style="min-width:0;flex:1;padding:13px 14px;border-radius:12px;border:1px solid var(--border,#555);background:var(--card,#222);color:inherit;">
             <button type="button" id="marketSearchButton" style="padding:0 15px;border:0;border-radius:12px;background:var(--accent,#f59e0b);color:#171717;font-weight:800;">Search</button>
+          </div>
           </div>
           <div style="display:flex;gap:8px;overflow:auto;padding-bottom:7px;">
             <button type="button" class="market-category-chip" data-query="iPhone">iPhone</button>
@@ -15316,7 +15318,7 @@ window.__MHE.enExtra = Object.assign(window.__MHE.enExtra || {}, {"Model likhein
   }
   function isIgnoredTextNode(node){
     var p=node.parentElement;
-    return !p || (/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE)$/i.test(p.tagName)||(p.tagName==='OPTION'&&!(window.__MHE&&window.__MHE.has(textOriginals.get(node)||node.nodeValue)))) || p.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest');
+    return !p || (/^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE)$/i.test(p.tagName)||(p.tagName==='OPTION'&&!(window.__MHE&&window.__MHE.has(textOriginals.get(node)||node.nodeValue)))) || p.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest,#personalAccountHome [data-personal-screen=home]');
   }
   function updateText(node){
     if(!node || node.nodeType!==3 || isIgnoredTextNode(node)) return;
@@ -15327,7 +15329,7 @@ window.__MHE.enExtra = Object.assign(window.__MHE.enExtra || {}, {"Model likhein
   }
   var attrNames=['title','aria-label','placeholder','alt'];
   function updateAttributes(el){
-    if(!el || el.nodeType!==1 || el.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest')) return;
+    if(!el || el.nodeType!==1 || el.closest('#mhLanguageSwitch,.auth-language-switch,#mhGuest,#personalAccountHome [data-personal-screen=home]')) return;
     var store=attrOriginals.get(el);
     if(!store){store={};attrOriginals.set(el,store);}
     attrNames.forEach(function(name){
@@ -20635,6 +20637,24 @@ if(document.readyState !== 'loading'){ try{ ensureUi(); }catch(e){} }
   },8000);
 })();
 </script>
+<style id="mh-market-look">
+html body #personalAccountHome .by-hero div{color:#fff!important}
+html body #personalAccountHome [data-personal-screen=home] input{direction:ltr!important;text-align:left!important}
+html body #personalAccountHome {background:#f5f6f9!important;color:#14161c!important;font-family:Inter,system-ui,sans-serif}
+html body #personalAccountHome>header{background:#fff!important;border-bottom:1px solid #e8e9ee!important}
+html body #personalAccountHome [data-personal-screen=home]{max-width:1180px;margin:auto;direction:ltr;text-align:left}
+html body #personalAccountHome .by-hero{background:#14161c;color:#fff;border-radius:16px;padding:26px 22px;margin-bottom:14px}
+html body #personalAccountHome #marketSearchInput{background:#fff!important;color:#14161c!important;border:0!important;text-align:left;max-width:640px}
+html body #personalAccountHome #marketSearchButton{background:#e3172b!important;color:#fff!important}
+html body #personalAccountHome .market-category-chip{background:#fff!important;color:#14161c!important;border:1px solid #e2e4ea!important;border-radius:99px!important}
+html body #personalAccountHome #marketplaceListingsFeed{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:14px!important}
+html body #personalAccountHome .market-listing-card{background:#fff!important;color:#14161c!important;border:1px solid #e8e9ee!important;border-radius:14px!important;padding:0 12px 12px!important;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+html body #personalAccountHome .market-listing-card::before{content:'📱';display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;margin:0 -12px 4px;background:#eceef3;font-size:44px;flex-shrink:0}
+html body #personalAccountHome .market-card-top{display:flex!important;flex-direction:column-reverse!important;align-items:flex-start!important;gap:4px}
+html body #personalAccountHome .market-card-price{color:#e3172b!important;font-size:18px!important;font-weight:800}
+html body #personalAccountHome .market-card-title{font-size:15px!important}
+html body #personalAccountHome .market-card-footer{margin-top:auto!important;flex-wrap:wrap;gap:8px}
+</style>
 </body>
 </html>
 
