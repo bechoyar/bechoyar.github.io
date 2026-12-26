@@ -20655,6 +20655,36 @@ html body #personalAccountHome .market-card-price{color:#e3172b!important;font-s
 html body #personalAccountHome .market-card-title{font-size:15px!important}
 html body #personalAccountHome .market-card-footer{margin-top:auto!important;flex-wrap:wrap;gap:8px}
 </style>
+<style id="mh-market-cards">
+html body #personalAccountHome #marketplaceListingsFeed{direction:ltr!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-listing-card,html body #personalAccountHome #marketplaceListingsFeed .market-listing-card *{text-align:left!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-listing-card::before{content:'📱'!important;display:flex!important;position:static!important;width:auto!important;height:auto!important;min-height:110px}
+html body #personalAccountHome #marketplaceListingsFeed .market-card-specs{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:5px;padding:0!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-card-top{padding:0!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-card-footer{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:8px 0 0!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-card-footer *{white-space:normal!important;word-break:normal!important;overflow-wrap:break-word;writing-mode:horizontal-tb!important}
+html body #personalAccountHome #marketplaceListingsFeed .market-card-footer>*{width:100%!important;max-width:100%!important;min-width:0!important}
+@media(min-width:1000px){html body #menuDropdown.mh-over-hub{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147483001!important}}
+</style>
+<script id="mh-menu-follows-screen">
+/* The menu highlight always follows the screen that is open. */
+(function(){
+  var ids={home:'btnOpenPublicMarketplace',community:'btnOpenCommunity',chats:'btnOpenChats'},was=false;
+  function sync(){
+    var hub=document.getElementById('personalAccountHome'),menu=document.getElementById('menuDropdown');if(!hub||!menu)return;
+    var open=getComputedStyle(hub).display!=='none';
+    menu.classList.toggle('mh-over-hub',open);
+    var id=null;
+    if(open){[].forEach.call(hub.querySelectorAll('[data-personal-screen]'),function(el){if(el.style.display!=='none')id=id||ids[el.getAttribute('data-personal-screen')]})}
+    else if(was)id='leloHome';
+    was=open;
+    if(!id)return;
+    [].forEach.call(menu.querySelectorAll('.menu-item'),function(b){var on=b.id===id;if(b.classList.contains('active')!==on)b.classList.toggle('active',on)});
+  }
+  window.addEventListener('click',function(){setTimeout(sync,0);setTimeout(sync,250)},true);
+  setInterval(sync,600);
+})();
+</script>
 </body>
 </html>
 
