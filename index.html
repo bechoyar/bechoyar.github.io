@@ -8524,7 +8524,68 @@ function duplicateImeiMessage(candidate, ignoreId){
   return '';
 }
 
-function saveEntry(){
+
+// BechoYar Cloudflare R2 image integration.
+// New/cropped photos are uploaded before inventory commit; existing public R2 URLs are retained.
+const BECHOYAR_IMAGE_API = 'https://bechoyar-image-api.ziavictus.workers.dev';
+function isBechoYarR2ImageUrl(value){
+  return typeof value === 'string' &&
+    /^https:\/\/bechoyar-image-api\.ziavictus\.workers\.dev\/public\//i.test(value);
+}
+async function uploadBechoYarPhotoDataUrl(dataUrl, itemId){
+  if(!/^data:image\/(jpeg|png|webp);base64,/i.test(String(dataUrl||''))){
+    throw new Error('Photo format supported nahi. JPEG, PNG ya WebP select karein.');
+  }
+  const currentUser = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth.currentUser : null;
+  if(!currentUser) throw new Error('Image upload ke liye BechoYar login zaroori hai.');
+  const token = await currentUser.getIdToken();
+  const blob = await (await fetch(dataUrl)).blob();
+  const form = new FormData();
+  form.append('file', blob, 'bechoyar-image.jpg');
+  form.append('itemId', String(itemId));
+  const response = await fetch(BECHOYAR_IMAGE_API + '/api/upload', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: form
+  });
+  let result = {};
+  try { result = await response.json(); } catch (_) {}
+  if(!response.ok || !result.ok || !isBechoYarR2ImageUrl(result.url)){
+    throw new Error(result.error || 'Cloud image upload fail ho gaya.');
+  }
+  return { url: result.url, key: result.key };
+}
+async function deleteBechoYarUploadedKeys(keys){
+  if(!Array.isArray(keys) || !keys.length) return;
+  const currentUser = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth.currentUser : null;
+  if(!currentUser) return;
+  const token = await currentUser.getIdToken();
+  await Promise.all(keys.map(async function(key){
+    try {
+      await fetch(BECHOYAR_IMAGE_API + '/api/delete', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: key })
+      });
+    } catch (_) {}
+  }));
+}
+async function uploadBechoYarPhotosForEntry(entry, uploadedKeys){
+  const photos = Array.isArray(entry.photos) ? entry.photos : [];
+  const saved = [];
+  for(const photo of photos){
+    if(typeof photo === 'string' && /^data:image\//i.test(photo)){
+      const uploaded = await uploadBechoYarPhotoDataUrl(photo, entry.id);
+      uploadedKeys.push(uploaded.key);
+      saved.push(uploaded.url);
+    } else if(isBechoYarR2ImageUrl(photo)){
+      saved.push(photo);
+    }
+  }
+  entry.photos = saved.slice(0, 5);
+}
+
+async function saveEntry(){
   hideSaveError('saveErrorBanner');
   const brand = formState.brand==='Other' ? document.getElementById('f-brand-other').value.trim() : formState.brand;
   const model = getFormModel();
@@ -8693,6 +8754,7 @@ function saveEntry(){
   let candidate = inventory.slice();
 
   const __extraIdsE=[];
+  const __photoEntryIds=[];
   function __parseExtraPieces(){
     const extraBlocks = Array.from(document.querySelectorAll('#extraBuyList .extra-piece-block'));
     const extras = [];
@@ -8804,12 +8866,14 @@ function saveEntry(){
       }
     }
     candidate[idx] = Object.assign({}, oldEntry, data);
+    __photoEntryIds.push(String(editingId));
     if(!oldEntry.sold){
       const extrasE = __parseExtraPieces();
       if(extrasE===null) return;
       extrasE.forEach(function(ep){
         const ne = __extraEntryFrom(ep, candidate);
         __extraIdsE.push(String(ne.id));
+        __photoEntryIds.push(String(ne.id));
         candidate = [ne].concat(candidate);
       });
     }
@@ -8818,6 +8882,7 @@ function saveEntry(){
     if(extras===null) return;
 
     const mainEntry = Object.assign({id:createUniqueRecordId('e',inventory), sold:false, sell:null, customer:'', customerNumber:'', payment:'', purchaseAt:new Date().toISOString()}, data);
+    __photoEntryIds.push(String(mainEntry.id));
     candidate = [mainEntry].concat(candidate);
     extras.forEach(function(ep, i){
       const extraData = Object.assign({}, data, {
@@ -8846,15 +8911,34 @@ function saveEntry(){
         companyWarranty: ep.companyWarranty || data.companyWarranty,
         notes: ep.notes !== '' ? ep.notes : data.notes
       });
-      const extraEntry = Object.assign({id:createUniqueRecordId('e',inventory.concat([mainEntry])), sold:false, sell:null, customer:'', customerNumber:'', payment:'', purchaseAt:new Date().toISOString()}, extraData);
+      const extraEntry = Object.assign({id:createUniqueRecordId('e',candidate), sold:false, sell:null, customer:'', customerNumber:'', payment:'', purchaseAt:new Date().toISOString()}, extraData);
+      __photoEntryIds.push(String(extraEntry.id));
       candidate = [extraEntry].concat(candidate);
     });
   }
 
   const imeiError=duplicateImeiMessage(candidate, editingId);
   if(imeiError){ showSaveError('saveErrorBanner','⚠️ '+imeiError); return; }
+
+  // Upload newly selected photos first. If any upload fails, roll back newly uploaded
+  // R2 objects and leave the existing inventory/local data untouched.
+  const __uploadedR2Keys=[];
+  try{
+    const __photoTargets=new Set(__photoEntryIds);
+    for(const __row of candidate){
+      if(__row && __photoTargets.has(String(__row.id))){
+        await uploadBechoYarPhotosForEntry(__row,__uploadedR2Keys);
+      }
+    }
+  }catch(__photoError){
+    await deleteBechoYarUploadedKeys(__uploadedR2Keys);
+    showSaveError('saveErrorBanner','Image upload nahi ho saka: '+String(__photoError&&__photoError.message||__photoError)+' — entry save nahi hui. Dobara try karein.');
+    return;
+  }
+
   const ok = tryCommitInventory(candidate);
   if(!ok){
+    await deleteBechoYarUploadedKeys(__uploadedR2Keys);
     showSaveError('saveErrorBanner', getSaveFailMessage());
     return; // sheet stays open, form data untouched, nothing was lost
   }
@@ -13981,8 +14065,8 @@ async function flushCloudHistoryQueue(){
 // This mapper is deliberately an allowlist. Never spread/copy an inventory
 // record into a public document: inventory records contain private business,
 // seller, customer, cost, IMEI and internal notes.
-// Public publishing uses this allowlist projection. Photos remain omitted because
-// the current app stores them locally and has no public media host.
+// Public publishing uses this allowlist projection. Only verified public R2
+// image URLs are exposed; local base64 photos and private inventory fields stay out.
 // v263: Marketplace shows ONLY the maximum of the sell range (e.g. "45000-48000" -> "48000").
 // The lower bound stays private to the shop.
 function marketplaceMaxPrice(range){
@@ -14026,16 +14110,16 @@ function buildPublicMarketplaceListing(entry, profile, ownerUid){
     city:cleanText(entry.mpCity||safeProfile.city||safeProfile.shopCity||(function(){try{return localStorage.getItem('mhDefaultCity')||'';}catch(e){return '';}})(),80),
     area:cleanText(entry.mpArea||'',80),
     address:cleanText(safeProfile.shopAddress||entry.mpArea||'',160),
+    publicPhotos:(Array.isArray(entry.photos)?entry.photos:[]).filter(isBechoYarR2ImageUrl).slice(0,5),
     listingStatus:'available',
     updatedAtClient:new Date().toISOString()
   };
-  // Photos are intentionally omitted: current app photos are local-only and
-  // not yet available from a public media host.
+  // Only public Cloudflare R2 URLs are exposed to marketplace visitors.
   return payload;
 }
 function buildCloudPayload(){
   return {
-    inventory: inventory.map(function(e){ const c = Object.assign({}, e); delete c.photos; return c; }),
+    inventory: inventory.map(function(e){ const c = Object.assign({}, e); c.photos = (Array.isArray(e.photos)?e.photos:[]).filter(isBechoYarR2ImageUrl).slice(0,5); return c; }),
     expenses: expenses,
     manualDues: manualDues,
     manualDuePayments: manualDuePayments,
@@ -14081,7 +14165,7 @@ function attemptPush(){
       saveSyncTombstones(tombstones);
       const mergedRecycleBin=mergeRecycleBinCloudRecords(localPayload.recycleBin,Array.isArray(remote.recycleBin)?remote.recycleBin:[]);
       saveRecycleBinCloudRecords(mergedRecycleBin,false);
-      const payload=Object.assign({},localPayload,{recycleBin:mergedRecycleBin,inventory:mergedInventory.map(function(e){const c=Object.assign({},e);delete c.photos;return c;}),expenses:mergedExpenses,manualDues:mergedManualDues,manualDuePayments:mergedManualDuePayments,syncTombstones:tombstones,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      const payload=Object.assign({},localPayload,{recycleBin:mergedRecycleBin,inventory:mergedInventory.map(function(e){const c=Object.assign({},e);c.photos=(Array.isArray(e.photos)?e.photos:[]).filter(isBechoYarR2ImageUrl).slice(0,5);return c;}),expenses:mergedExpenses,manualDues:mergedManualDues,manualDuePayments:mergedManualDuePayments,syncTombstones:tombstones,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
       tx.set(shopRef,payload,{merge:true});
       return {inventory:mergedInventory,expenses:mergedExpenses,manualDues:mergedManualDues,manualDuePayments:mergedManualDuePayments,recycleBin:mergedRecycleBin};
     });
