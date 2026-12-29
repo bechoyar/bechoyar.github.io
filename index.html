@@ -2669,13 +2669,14 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
       <select id="f-model-select"></select>
     </div>
 
-    <div class="sec-label" style="display:none">Pics (optional)</div>
-    <div class="photo-add-row" style="display:none">
-      <div class="photo-strip" id="photoStrip"></div>
-      <label class="photo-add-btn" id="photoAddBtn">+ Pic
+    <div class="sec-label" id="entryPhotosLabel">Photos <span style="color:var(--danger);">*</span> <span style="font-size:10px;color:var(--text-dim);font-weight:500;">(at least 1 required)</span></div>
+    <div class="photo-add-row" id="entryPhotosRow">
+      <div class="photo-strip" id="photoStrip" aria-live="polite"></div>
+      <label class="photo-add-btn" id="photoAddBtn" role="button" tabindex="0" aria-label="Add item photos">+ Add Photo
         <input type="file" id="photoInput" accept="image/*" multiple style="display:none;">
       </label>
     </div>
+    <div class="field-hint" id="photoRequiredHint" style="font-size:11px;color:var(--text-dim);margin-top:5px;">Kam az kam 1 photo zaroori hai. Maximum 5 photos upload kar sakte hain.</div>
 
     <div style="display:none;">
       <label id="qtyLabel">Quantity</label>
@@ -4213,7 +4214,7 @@ function renderUiScaleToggles(){
 }
 
 const DEFAULT_ENTRY_LAYOUT = {
-  main: ['brand','model','status','ram','storage','condition','box','charger','companyWarranty','imei1','imei2','buyPrice','phoneExpenses','sellRange','buyDate','seller','saleFields','moreToggle','extras'],
+  main: ['brand','model','photos','status','ram','storage','condition','box','charger','companyWarranty','imei1','imei2','buyPrice','phoneExpenses','sellRange','buyDate','seller','saleFields','moreToggle','extras'],
   more: ['network','display','touch','camera','body','openrepair','battery','packing','faceid','truetone','notes'],
   hidden: []
 };
@@ -4820,7 +4821,8 @@ document.getElementById('cropConfirmBtn').onclick = function(){
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1,Math.round(ow)); canvas.height = Math.max(1,Math.round(oh));
   canvas.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  formPhotos.push(canvas.toDataURL('image/jpeg', 0.8));
+  if(formPhotos.length<5) formPhotos.push(canvas.toDataURL('image/jpeg', 0.8));
+  else showToast('Maximum 5 photos allowed hain.');
   renderPhotoStrip();
   requestOverlayClose(); // popstate handler hides cropOverlay and continues the queue
 };
@@ -4942,11 +4944,17 @@ document.getElementById('imeiScanOverlay').onclick = function(e){
   }
 };
 
+document.getElementById('photoAddBtn').addEventListener('keydown', function(e){
+  if(e.key==='Enter' || e.key===' '){ e.preventDefault(); document.getElementById('photoInput').click(); }
+});
 document.getElementById('photoInput').addEventListener('change', function(){
   const files = Array.from(this.files || []);
   this.value = '';
   if(!files.length) return;
-  cropQueue = cropQueue.concat(files);
+  const available = Math.max(0, 5 - formPhotos.length - cropQueue.length);
+  if(available<=0){ showToast('Maximum 5 photos add ho sakti hain.'); return; }
+  if(files.length>available) showToast('Maximum 5 photos allowed hain; pehli '+available+' photo select ki jayengi.');
+  cropQueue = cropQueue.concat(files.slice(0,available));
   if(!cropState.active) processNextCropFile();
 });
 
@@ -7503,7 +7511,7 @@ function prepareEntryLayoutDOM(){
   const modelInput=sheet.querySelector('#f-model-other');
   if(modelInput) addMainGroup('model',[previousSecLabel(modelInput.closest('.model-input-row')||modelInput),modelInput.closest('.model-input-row'),sheet.querySelector('#modelSuggestions'),sheet.querySelector('#modelSelectWrap')]);
   const photoStrip=sheet.querySelector('#photoStrip');
-  if(photoStrip) addMainGroup('photos',[previousSecLabel(photoStrip.closest('.photo-add-row')||photoStrip),photoStrip.closest('.photo-add-row')]);
+  if(photoStrip) addMainGroup('photos',[previousSecLabel(photoStrip.closest('.photo-add-row')||photoStrip),photoStrip.closest('.photo-add-row'),sheet.querySelector('#photoRequiredHint')]);
   const statusChips=sheet.querySelector('#statusChips');
   if(statusChips) addMainGroup('status',[previousSecLabel(statusChips),statusChips]);
 
@@ -7825,14 +7833,14 @@ function applyEntryLayoutToDOM(platform){
   // Saved/legacy layout ordering must not move these fields around.
   // Box and Charger are explicitly included so they cannot fall back into More Details.
   let fixedMainKeys = [
-    'brand','model','status','ram','storage','condition',
+    'brand','model','photos','status','ram','storage','condition',
     'box','charger','companyWarranty','imei1','imei2','buyPrice','phoneExpenses','sellRange','buyDate',
     'seller','saleFields','moreToggle','extras'
   ];
-  let moreKeys = L.more.slice();
+  let moreKeys = L.more.filter(function(key){ return key!=='photos'; });
   if(platform==='iphone'){
     fixedMainKeys = [
-      'brand','model','status','storage','condition','battery',
+      'brand','model','photos','status','storage','condition','battery',
       'box','charger','companyWarranty','imei1','imei2','buyPrice','phoneExpenses','sellRange','buyDate',
       'seller','saleFields','moreToggle','extras'
     ];
@@ -7877,6 +7885,12 @@ function applyEntryLayoutToDOM(platform){
         inner.style.display='block';
       }
     });
+    if(key==='photos'){
+      const label=g.querySelector('#entryPhotosLabel');
+      const row=g.querySelector('#entryPhotosRow');
+      if(label) label.style.display='block';
+      if(row) row.style.display='flex';
+    }
   });
 
   // Put More groups back into the actual More section in the saved order.
@@ -7898,6 +7912,7 @@ function applyEntryLayoutToDOM(platform){
   // Hidden groups remain detached from the visible sections and are explicitly
   // hidden. This makes Main / More / Hide deterministic on every refresh/open.
   L.hidden.forEach(function(key){
+    if(key==='photos') return; // At least one product photo is mandatory and must remain visible.
     const g=groups[key];
     if(!g) return;
     g.style.display='none';
@@ -8611,10 +8626,15 @@ async function saveEntry(){
     if(keep){for(var i=missingMandatory.length-1;i>=0;i--){if(!keep(missingMandatory[i]))missingMandatory.splice(i,1);}}
     if(__t==='accessory'||__t==='other'){var bi=missingMandatory.indexOf('Brand');if(bi>-1)missingMandatory[bi]=(__t==='other'?'Product type (kis qism ka product hai)':'Category (accessory ki qism)');var mi=missingMandatory.indexOf('Model');if(mi>-1)missingMandatory[mi]='Product name';}
   })();
+  // A product must always have at least one valid image before it can be saved.
+  const hasRequiredPhoto = Array.isArray(formPhotos) && formPhotos.some(function(photo){
+    return typeof photo==='string' && (/^data:image\/(jpeg|png|webp);base64,/i.test(photo) || (typeof isBechoYarR2ImageUrl==='function' && isBechoYarR2ImageUrl(photo)));
+  });
+  if(!hasRequiredPhoto) missingMandatory.push('At least 1 product photo');
   if(missingMandatory.length){
     alert('Ye mandatory fields complete/select karein:\n\n• ' + missingMandatory.join('\n• '));
     const firstMissing = missingMandatory[0];
-    const targetMap = {'Brand':'entryBrandSection','Model':'f-model','Status':'entryStatusSection','RAM':'entryRamSection','Storage':'entryStorageSection','Condition':'entryConditionSection','Battery Health':'f-battery','Box':'entryBoxSection','Charger':'entryChargerSection','Company Warranty':'f-company-warranty','Buy Price':'f-buy'};
+    const targetMap = {'Brand':'entryBrandSection','Model':'f-model','Status':'entryStatusSection','RAM':'entryRamSection','Storage':'entryStorageSection','Condition':'entryConditionSection','Battery Health':'f-battery','Box':'entryBoxSection','Charger':'entryChargerSection','Company Warranty':'f-company-warranty','Buy Price':'f-buy','At least 1 product photo':'photoAddBtn'};
     const targetId = targetMap[firstMissing];
     const target = targetId ? document.getElementById(targetId) : null;
     if(target && target.scrollIntoView) target.scrollIntoView({behavior:'smooth',block:'center'});
