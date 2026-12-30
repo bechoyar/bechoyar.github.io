@@ -4,7 +4,7 @@
 <!--
 - Index v200 — Daily Averages Previous Period Denominator Fix — 17 Nov 2026. Fixed daily average comparisons: previous-period metrics were passed correctly, but the renderer incorrectly tried to read date fields from the metrics object, leaving previous-day count at zero. It now reads the dates from range.previous.
 BECHO YAR — SELF-DESCRIBING INDEX / AI DEVELOPER INSTRUCTIONS
-Current file version: Index v290 - Tap-to-select Accessory Brand Suggestions - 30 Dec 2026 • 06:20 PM PKT
+Current file version: Index v291 - Tap-to-select Accessory Brand Suggestions - 30 Dec 2026 • 06:20 PM PKT
 Version name: Centralized Bilingual Translation Registry
 Change summary: Consolidated runtime translation storage into one canonical dictionary object. Existing Urdu/English phrase mappings, legacy mappings, placeholder patterns, English microcopy and dynamic translation behavior are preserved through compatibility registration APIs. No unverified entries were deleted.\nChange summary: Locked Rented as the default shop type for new account signup while preserving the user's ability to choose Owned Shop; moved Demo beside Create Account and placed the temporary-demo instruction below. Added permanent AI/developer instructions for both requirements.
 Change summary: Applied the full user-provided Urdu review across original Urdu-mode source strings and English-mode labels, including mixed-language UI, missing Urdu labels, awkward Urdu, payment/admin messages, analytics labels, ad manager, date/time and dynamic status text. Existing calculations, data, Firebase and business behavior are preserved.
@@ -2673,9 +2673,10 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
     <div class="sec-label" id="entryPhotosLabel">Photos <span style="color:var(--danger);">*</span> <span style="font-size:10px;color:var(--text-dim);font-weight:500;">(at least 1 required)</span></div>
     <div class="photo-add-row" id="entryPhotosRow">
       <div class="photo-strip" id="photoStrip" aria-live="polite"></div>
-      <label class="photo-add-btn" id="photoAddBtn" role="button" tabindex="0" aria-label="Add item photos">+ Add Photo
-        <input type="file" id="photoInput" accept="image/*" multiple style="display:none;">
+      <label class="photo-add-btn" id="photoAddBtn" role="button" tabindex="0" aria-label="Take photo">📷 Camera
+        <input type="file" id="photoInput" accept="image/*" capture="environment" multiple style="display:none;">
       </label>
+      <button type="button" id="photoGalleryBtn" class="photo-add-btn" style="border:1px solid var(--border);background:var(--surface);color:var(--text);">🖼️ Gallery</button>
     </div>
     <div class="field-hint" id="photoRequiredHint" style="font-size:11px;color:var(--text-dim);margin-top:5px;">Kam az kam 1 photo zaroori hai. Maximum 5 photos upload kar sakte hain.</div>
 
@@ -2896,6 +2897,7 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
       </div>
     </div>
     <div class="crop-hint">Box ko drag karein ya corners se resize karein — koi bhi shape/size chun sakte hain</div>
+    <div class="field" style="margin-top:12px;"><label>Photo par text likhein (optional)</label><input id="cropTextInput" type="text" maxlength="100" placeholder="Yahan text likhein"><div class="settings-note">Text photo ke neeche center mein add hoga.</div></div>
     <div class="card-actions" style="margin-top:14px;">
       <button type="button" id="cropCancelBtn">Cancel</button>
       <button type="button" class="sell-btn" id="cropConfirmBtn">Use photo</button>
@@ -3759,7 +3761,7 @@ html.mh-kb-open #overlay:not(.hidden) > .sheet{
           </div>
           <div class="field"><label>Saved advertisements</label><select id="splashAdSelect"><option value="">New advertisement</option></select></div>
           <div class="field"><label>Advertiser / Business name</label><input id="splashAdAdvertiser" type="text" maxlength="80" placeholder="Business ka naam"></div>
-          <div class="field"><label>Advertisement image / poster (required)</label><input id="splashAdImageFile" type="file" accept="image/*"><div class="settings-note">Image automatically resize/compress hogi taake app storage kam use ho.</div><img id="splashAdImagePreview" alt="Ad preview" style="display:none;width:100%;max-height:190px;object-fit:contain;border:1px solid var(--border);border-radius:12px;margin-top:8px;background:#f4f6f8;"></div>
+          <div class="field"><label>Advertisement image / poster (required)</label><input id="splashAdImageFile" type="file" accept="image/*" capture="environment"><div class="settings-note">Image automatically resize/compress hogi taake app storage kam use ho.</div><img id="splashAdImagePreview" alt="Ad preview" style="display:none;width:100%;max-height:190px;object-fit:contain;border:1px solid var(--border);border-radius:12px;margin-top:8px;background:#f4f6f8;"></div>
           <div class="field"><label>Heading (optional)</label><input id="splashAdHeading" type="text" maxlength="90" placeholder="Advertisement heading"></div>
           <div class="field"><label>Description (optional)</label><textarea id="splashAdDescription" rows="3" maxlength="240" placeholder="Short details about product or service"></textarea></div>
           <div class="field"><label>Contact number (optional)</label><input id="splashAdContact" type="tel" maxlength="30" placeholder="03xx xxxxxxx"></div>
@@ -4822,13 +4824,17 @@ document.getElementById('cropConfirmBtn').onclick = function(){
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1,Math.round(ow)); canvas.height = Math.max(1,Math.round(oh));
   canvas.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  const overlayText=(document.getElementById('cropTextInput').value||'').trim();
+  if(overlayText){ const ctx=canvas.getContext('2d'); const fs=Math.max(18,Math.round(canvas.width*0.045)); ctx.font='bold '+fs+'px Arial'; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.lineWidth=Math.max(3,Math.round(fs*0.14)); ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.fillStyle='#fff'; ctx.strokeText(overlayText,canvas.width/2,canvas.height- Math.max(12,fs*.35)); ctx.fillText(overlayText,canvas.width/2,canvas.height-Math.max(12,fs*.35)); }
   if(formPhotos.length<5) formPhotos.push(canvas.toDataURL('image/jpeg', 0.8));
   else showToast('Maximum 5 photos allowed hain.');
   renderPhotoStrip();
+  document.getElementById('cropTextInput').value='';
   requestOverlayClose(); // popstate handler hides cropOverlay and continues the queue
 };
 
 document.getElementById('cropCancelBtn').onclick = function(){
+  document.getElementById('cropTextInput').value='';
   requestOverlayClose();
 };
 
@@ -4947,6 +4953,9 @@ document.getElementById('imeiScanOverlay').onclick = function(e){
 
 document.getElementById('photoAddBtn').addEventListener('keydown', function(e){
   if(e.key==='Enter' || e.key===' '){ e.preventDefault(); document.getElementById('photoInput').click(); }
+});
+document.getElementById('photoGalleryBtn').addEventListener('click', function(){
+  const input=document.getElementById('photoInput'); input.removeAttribute('capture'); input.click(); input.setAttribute('capture','environment');
 });
 document.getElementById('photoInput').addEventListener('change', function(){
   const files = Array.from(this.files || []);
