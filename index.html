@@ -22276,3 +22276,50 @@ html body #personalAccountHome [data-personal-screen]{font-family:var(--mh-font)
  }
 })();
 </script>
+
+
+<style id="money-suggestion-style">
+.money-suggest-wrap{position:relative;width:100%;margin-top:5px}
+.money-suggest-row{display:flex;flex-wrap:wrap;gap:7px;padding:7px 0}
+.money-suggest-chip{border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#1e293b;padding:6px 11px;font-size:13px;cursor:pointer}
+.money-suggest-chip:active{background:#e2e8f0}
+</style>
+<script id="money-suggestions-v1">
+(function(){
+ if(window.__moneySuggestionsV1)return;window.__moneySuggestionsV1=true;
+ function eligible(el){
+  if(!el||el.tagName!=='INPUT'||el.disabled||el.readOnly)return false;
+  var id=(el.id||'').toLowerCase(), ph=(el.getAttribute('placeholder')||'').toLowerCase();
+  if(/imei|pin|qty|quantity|rent-day|day|phone|number|contact|password/.test(id+' '+ph))return false;
+  return el.type==='number' && (/amount|price|received|due|rent|rs/.test(id+' '+ph) || /rs\.?/.test(ph))
+   || el.type==='text' && (el.inputMode==='decimal'||/price|amount|expense|cost|rate/.test(id));
+ }
+ function clean(v){return String(v||'').replace(/,/g,'').trim();}
+ function suggestions(v){
+  var n=clean(v).replace(/k$/i,'');
+  if(!/^\d+(?:\.\d+)?$/.test(n))return [];
+  var x=Number(n);if(!isFinite(x)||x<=0)return [];
+  var thousand=Math.round(x*1000);
+  if(thousand>999999999)return [];
+  return [{label:thousand.toLocaleString('en-US'),value:String(thousand)},
+          {label:String(n)+'k',value:String(thousand)}];
+ }
+ function hide(el){var w=el&&el.nextElementSibling;if(w&&w.classList.contains('money-suggest-wrap'))w.remove();}
+ function show(el){
+  hide(el);if(!eligible(el))return;
+  var opts=suggestions(el.value);if(!opts.length)return;
+  var w=document.createElement('div');w.className='money-suggest-wrap';
+  var row=document.createElement('div');row.className='money-suggest-row';
+  opts.forEach(function(o){
+   var b=document.createElement('button');b.type='button';b.className='money-suggest-chip';b.textContent=o.label;
+   b.addEventListener('mousedown',function(e){e.preventDefault();});
+   b.addEventListener('click',function(){
+    el.value=o.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide(el);el.focus();
+   });row.appendChild(b);
+  });w.appendChild(row);el.insertAdjacentElement('afterend',w);
+ }
+ document.addEventListener('input',function(e){if(eligible(e.target))show(e.target);});
+ document.addEventListener('focusin',function(e){if(eligible(e.target)&&e.target.value)show(e.target);});
+ document.addEventListener('focusout',function(e){if(eligible(e.target)){var el=e.target;setTimeout(function(){hide(el);},180);}});
+})();
+</script>
