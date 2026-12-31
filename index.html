@@ -20868,6 +20868,51 @@ html body #personalAccountHome #marketplaceListingsFeed article.marketplace-home
 html body #personalAccountHome #marketplaceListingsFeed article.marketplace-home-card>button,html body #personalAccountHome #marketplaceListingsFeed article.marketplace-home-card>div>button.mh-edit-btn,html body #personalAccountHome #marketplaceListingsFeed article.marketplace-home-card .mh-edit-btn{min-height:0!important;padding:8px 10px!important;font-size:13px!important}
 </style>
 
+<style id="v294-purchase-bill-readable-fields">
+/* v294: improve Purchase Bill Scanner field readability, especially on phones. */
+#purchaseBillScannerModal > div { width:min(100%,760px) !important; padding:18px !important; }
+#purchaseBillScannerModal #pbsRows [data-i] {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px !important;
+  padding:14px !important;
+}
+#purchaseBillScannerModal #pbsRows [data-i] > label {
+  display:flex !important; flex-direction:column !important; gap:6px !important;
+  min-width:0 !important; font-size:14px !important; line-height:1.35 !important;
+  font-weight:650 !important;
+}
+#purchaseBillScannerModal #pbsRows input[data-k],
+#purchaseBillScannerModal #pbsRows select[data-k] {
+  display:block !important; width:100% !important; min-width:0 !important;
+  min-height:48px !important; box-sizing:border-box !important;
+  padding:11px 12px !important; font-size:16px !important; line-height:1.35 !important;
+  border:1px solid var(--border,#cbd5e1) !important; border-radius:9px !important;
+  color:var(--text,#222) !important; background:var(--surface,#fff) !important;
+}
+#purchaseBillScannerModal #pbsRows [data-i] > div { min-width:0 !important; }
+#purchaseBillScannerModal #pbsRows [data-i] > div b { font-size:14px !important; }
+#purchaseBillScannerModal #pbsRows [data-photo] { font-size:14px !important; }
+#purchaseBillScannerModal .btn-primary,
+#purchaseBillScannerModal .btn-secondary,
+#purchaseBillScannerModal .btn-cancel { min-height:46px !important; font-size:14px !important; }
+#purchaseBillScannerModal #pbsBillStatus,
+#purchaseBillScannerModal .settings-note { font-size:14px !important; line-height:1.5 !important; }
+@media (max-width:600px) {
+  #purchaseBillScannerModal { padding:0 !important; align-items:stretch !important; }
+  #purchaseBillScannerModal > div {
+    width:100% !important; max-width:none !important; height:100dvh !important;
+    max-height:100dvh !important; border-radius:0 !important;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 13px calc(18px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  #purchaseBillScannerModal #pbsRows [data-i] { grid-template-columns:minmax(0,1fr) !important; }
+  #purchaseBillScannerModal #pbsRows [data-i] > div:first-child { align-items:center !important; }
+  #purchaseBillScannerModal #pbsRows input[data-k],
+  #purchaseBillScannerModal #pbsRows select[data-k] { font-size:16px !important; min-height:50px !important; }
+  #purchaseBillScannerModal label.btn-primary,
+  #purchaseBillScannerModal label.btn-secondary { min-height:48px !important; display:flex !important; align-items:center !important; justify-content:center !important; }
+}
+</style>
+
 <!-- Purchase Bill Scanner: OCR + reviewed bulk accessory stock entry -->
 <div id="purchaseBillScannerModal" style="display:none;position:fixed;inset:0;z-index:130000;background:rgba(0,0,0,.68);padding:12px;align-items:center;justify-content:center;">
  <div style="width:min(100%,760px);max-height:94dvh;overflow:auto;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border);border-radius:18px;padding:16px;box-sizing:border-box;">
